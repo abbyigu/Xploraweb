@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Analytics } from '@vercel/analytics/react';
@@ -12,6 +12,7 @@ import { CartProvider } from './context/CartContext';
 import { supabase } from './lib/supabase';
 import { analytics, initGtag, getAnalyticsConsent } from './lib/analytics';
 import { CookieConsent } from './components/CookieConsent';
+import { isGiftPath, redactGiftUrl } from './gift/giftPaths';
 import './i18n';
 
 function SkipLink() {
@@ -55,6 +56,8 @@ const ContactScreen          = lazy(() => import('./components/ContactScreen').t
 const FeedbackScreen         = lazy(() => import('./components/FeedbackScreen').then(m => ({ default: m.FeedbackScreen })));
 const FaqScreen              = lazy(() => import('./components/FaqScreen').then(m => ({ default: m.FaqScreen })));
 const NotFoundScreen         = lazy(() => import('./components/NotFoundScreen').then(m => ({ default: m.NotFoundScreen })));
+// Christmas 2026 gift — private, themed routes rendered outside the site shell.
+const GiftRoutes             = lazy(() => import('./gift/GiftRoutes'));
 
 function AuthHandler() {
   const navigate = useNavigate();
@@ -91,7 +94,7 @@ function AnalyticsHandler() {
 
   // Page view on every route change
   useEffect(() => {
-    analytics.pageView(location.pathname + location.search);
+    analytics.pageView(redactGiftUrl(location.pathname + location.search));
   }, [location.pathname, location.search]);
 
   // Flush purchase/subscribe events after Stripe redirect
@@ -125,10 +128,33 @@ function GtagLoader() {
   useEffect(() => {
     // Google Analytics sets cookies, so it loads only after the visitor opted in (see CookieConsent).
     if (getAnalyticsConsent() !== 'granted') return;
+    // Gift links carry private tokens — never load Google Analytics there.
+    if (isGiftPath(window.location.pathname)) return;
     const id = requestIdleCallback(() => initGtag(), { timeout: 3000 });
     return () => cancelIdleCallback(id);
   }, []);
   return null;
+}
+
+// Gift pages (/g/…, /gift/…) get their own full-screen layout; every other
+// route renders the normal site shell exactly as before.
+function GiftOrSite({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  if (!isGiftPath(pathname)) return <>{children}</>;
+  return (
+    <main id="main-content" tabIndex={-1} className="outline-none">
+      <Suspense fallback={<div className="min-h-screen" style={{ background: '#F5EEE0' }} />}>
+        <GiftRoutes />
+      </Suspense>
+    </main>
+  );
+}
+
+// GA never loads on gift pages, so the consent banner isn't needed there
+// (and on phones it would cover the "Open your letter" button).
+function SiteCookieConsent() {
+  const { pathname } = useLocation();
+  return isGiftPath(pathname) ? null : <CookieConsent />;
 }
 
 export default function App() {
@@ -141,6 +167,7 @@ export default function App() {
       <LanguageSync />
       <AnalyticsHandler />
       <GtagLoader />
+      <GiftOrSite>
       <div className="min-h-screen bg-background">
         <SkipLink />
         <Header />
@@ -189,9 +216,10 @@ export default function App() {
         </main>
         <BottomNav />
       </div>
-      <CookieConsent />
-      <SpeedInsights />
-      <Analytics />
+      </GiftOrSite>
+      <SiteCookieConsent />
+      <SpeedInsights beforeSend={(e) => ({ ...e, url: redactGiftUrl(e.url) })} />
+      <Analytics beforeSend={(e) => ({ ...e, url: redactGiftUrl(e.url) })} />
     </BrowserRouter>
     </CartProvider>
     </HelmetProvider>

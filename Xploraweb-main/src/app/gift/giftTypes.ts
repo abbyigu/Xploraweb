@@ -1,0 +1,100 @@
+export type GiftTheme = 'plum' | 'olive';
+
+export interface GiftAdventure {
+  id: string;
+  number: number;
+  title: string;
+  area: string;
+  category: string;
+  envelope_clue: string;
+  best_season: string;
+  duration_estimate: string;
+  budget_cad_for_two_estimate: string;
+  transport: string;
+  route: string[];
+  couple_challenge: string;
+  memory_prompt: string;
+  check_before_leaving: string;
+  sources: string[];
+  dietary_note?: string | null;
+}
+
+export interface GiftCollectionRef {
+  id: string;
+  title: string;
+  theme: GiftTheme;
+}
+
+export interface RevealResult {
+  adventure: GiftAdventure;
+  collection: GiftCollectionRef;
+  first_reveal: boolean;
+  is_member: boolean;
+  admin_preview: boolean;
+}
+
+export type TileState = 'sealed' | 'revealed' | 'completed';
+
+export interface CollectionTile {
+  number: number;
+  envelope_clue: string;
+  state: TileState;
+  id?: string;
+  title?: string;
+  area?: string;
+  category?: string;
+  revealed_at?: string;
+  completed_on?: string | null;
+  has_draft?: boolean;
+}
+
+export interface CollectionView extends GiftCollectionRef {
+  description: string;
+  tiles: CollectionTile[];
+  completed_count: number;
+  total: number;
+  book_unlocked: boolean;
+}
+
+export interface PhotoRef {
+  path: string;
+  added_at: string;
+}
+
+export interface JournalEntry {
+  collection_id: string;
+  adventure_id: string;
+  completed_on: string | null;
+  favorite_memory: string;
+  favorite_discovery: string;
+  notes: string;
+  completed: boolean;
+  photo_uploads: PhotoRef[];
+}
+
+export interface BookEntry {
+  id: string;
+  number: number;
+  title: string;
+  area: string;
+  completed_on: string | null;
+  favorite_memory: string;
+  favorite_discovery: string;
+  notes: string;
+  photo_uploads: PhotoRef[];
+}
+
+export interface BookView extends GiftCollectionRef {
+  entries: BookEntry[];
+}
+
+/** Error codes raised by the gift_* database functions (see supabase/gift/001_gift_schema.sql). */
+export type GiftErrorCode =
+  | 'invalid_token' | 'not_signed_in' | 'invalid_invite' | 'collection_full'
+  | 'not_member' | 'not_revealed' | 'book_locked' | 'not_admin' | 'network';
+
+export class GiftError extends Error {
+  constructor(public code: GiftErrorCode, message?: string) {
+    super(message ?? code);
+  }
+}

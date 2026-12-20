@@ -1,0 +1,147 @@
+// Security test for the gift migration: runs 001 + 002 (twice, for idempotency)
+// against an in-process Postgres with Supabase-like auth/storage stubs.
+//   npm run test:gift-sql
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const DIR = join(ROOT, 'supabase/gift') + '/';
+const db = new PGlite();
+const src = JSON.parse(readFileSync(join(ROOT, 'gift-data/private/GoXplora_24_Adventures.json'), 'utf-8'));
+
+await db.exec(`
+  create role anon nologin; create role authenticated nologin;
+  create schema auth; create schema storage;
+  create table auth.users (id uuid primary key, email text);
+  create function auth.uid() returns uuid language sql stable as $$
+    select nullif(current_setting('request.jwt.sub', true), '')::uuid $$;
+  create table storage.buckets (id text primary key, name text, public boolean,
+    file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (id uuid default gen_random_uuid() primary key, bucket_id text, name text);
+  alter table storage.objects enable row level security;
+  grant usage on schema storage, auth, public to anon, authenticated;
+  grant select, insert, update, delete on storage.objects to authenticated;
+  grant execute on function auth.uid() to anon, authenticated;
+  create table public.profiles (id uuid primary key, is_admin boolean default false);
+  grant select on public.profiles to authenticated;
+  insert into auth.users values
+    ('11111111-1111-1111-1111-111111111111','sister@x'),
+    ('22222222-2222-2222-2222-222222222222','gf@x'),
+    ('33333333-3333-3333-3333-333333333333','aunt@x'),
+    ('44444444-4444-4444-4444-444444444444','stranger@x'),
+    ('99999999-9999-9999-9999-999999999999','ariel@x');
+  insert into public.profiles values ('99999999-9999-9999-9999-999999999999', true);
+`);
+
+const SEED = join(ROOT, 'gift-data/private/002_gift_seed.sql');
+for (const f of [DIR + '001_gift_schema.sql', SEED, SEED, DIR + '001_gift_schema.sql']) {
+  await db.exec(readFileSync(f, 'utf-8'));   // twice each → idempotency check
+}
+
+let pass = 0, fail = 0;
+const ok = (cond, msg) => { cond ? pass++ : fail++; console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}`); };
+async function as(user, sql, params = []) {
+  await db.exec(`reset role; select set_config('request.jwt.sub', '${user ?? ''}', false); set role ${user ? 'authenticated' : 'anon'};`);
+  try { return { rows: (await db.query(sql, params)).rows }; }
+  catch (e) { return { error: e.message }; }
+  finally { await db.exec('reset role;'); }
+}
+const SIS = '11111111-1111-1111-1111-111111111111', GF = '22222222-2222-2222-2222-222222222222',
+      AUNT = '33333333-3333-3333-3333-333333333333', STR = '44444444-4444-4444-4444-444444444444',
+      ADMIN = '99999999-9999-9999-9999-999999999999';
+
+const counts = (await db.query(`select (select count(*) from gift_adventures) a, (select count(*) from gift_collections) c, (select count(*) from gift_card_tokens) t`)).rows[0];
+ok(counts.a == 24 && counts.c == 2 && counts.t == 24, `seed idempotent: ${JSON.stringify(counts)}`);
+
+const tok = Object.fromEntries((await db.query(`select adventure_id, token from gift_card_tokens`)).rows.map(r => [r.adventure_id, r.token]));
+const cols = Object.fromEntries((await db.query(`select collection_key, id, invite_code from gift_collections`)).rows.map(r => [r.collection_key, r]));
+const M = cols['montreal-for-two'], T = cols['townships-montreal-for-two'];
+
+// verbatim check
+const m05 = (await db.query(`select * from gift_adventures where id='M05'`)).rows[0];
+const m05src = src.collections[0].adventures[4];
+ok(JSON.stringify(m05.route) === JSON.stringify(m05src.route) && m05.title === m05src.title && m05.check_before_leaving === m05src.check_before_leaving, 'M05 stored verbatim');
+
+// anon direct table access blocked
+ok(!!(await as(null, 'select * from gift_adventures')).error, 'anon cannot read gift_adventures');
+ok(!!(await as(STR, 'select * from gift_adventures')).error, 'signed-in stranger cannot read gift_adventures');
+ok(!!(await as(STR, 'select * from gift_card_tokens')).error, 'stranger cannot list tokens');
+
+// admin scan does not mark revealed
+let r = await as(ADMIN, 'select gift_reveal($1) j', [tok.M07]);
+ok(r.rows?.[0].j.admin_preview === true && r.rows[0].j.adventure.id === 'M07', 'admin scan previews M07');
+ok((await db.query(`select count(*) n from gift_progress`)).rows[0].n == 0, 'admin scan did not mark revealed');
+
+// peek without marking
+r = await as(null, 'select gift_reveal($1, false) j', [tok.M07]);
+ok(r.rows?.[0].j.first_reveal === true && (await db.query(`select count(*) n from gift_progress`)).rows[0].n == 0, 'peek (p_mark=false) does not mark revealed');
+// anon reveal
+r = await as(null, 'select gift_reveal($1) j', [tok.M07]);
+ok(r.rows?.[0].j.first_reveal === true && r.rows[0].j.adventure.title === src.collections[0].adventures[6].title, 'anon first scan reveals M07');
+r = await as(null, 'select gift_reveal($1) j', [tok.M07]);
+ok(r.rows?.[0].j.first_reveal === false, 'repeat scan is not a first reveal');
+ok((await db.query(`select count(*) n from gift_progress`)).rows[0].n == 1, 'repeat scan did not duplicate progress');
+ok(!!(await as(null, 'select gift_reveal($1)', ['M07'])).error, 'printed ID alone is not a token');
+ok(!!(await as(null, 'select gift_reveal($1)', ['0'.repeat(32)])).error, 'unknown token rejected');
+
+// join
+ok(!!(await as(null, 'select gift_join($1)', [M.invite_code])).error, 'anon cannot join');
+ok(!(await as(SIS, 'select gift_join($1)', [M.invite_code])).error, 'sister joins Art of Us');
+ok(!(await as(GF, 'select gift_join($1)', [M.invite_code])).error, 'girlfriend joins Art of Us');
+r = await as(SIS, 'select gift_join($1) j', [M.invite_code]);
+ok(r.rows?.[0].j.already_member === true, 're-join is harmless');
+r = await as(STR, 'select gift_join($1)', [M.invite_code]);
+ok(r.error?.includes('collection_full'), 'third person blocked (collection_full)');
+ok(!(await as(AUNT, 'select gift_join($1)', [T.invite_code])).error, 'aunt joins Off the Slopes');
+
+// collection view
+r = await as(SIS, 'select gift_collection($1) j', [M.id]);
+const tiles = r.rows?.[0].j.tiles ?? [];
+const sealed = tiles.find(t => t.number === 1), opened = tiles.find(t => t.number === 7);
+ok(tiles.length === 12, 'collection has 12 tiles');
+ok(sealed.state === 'sealed' && !('title' in sealed) && !('id' in sealed) && Object.keys(sealed).sort().join() === 'envelope_clue,number,state', 'sealed tile exposes only number + clue');
+ok(opened.state === 'revealed' && opened.title === src.collections[0].adventures[6].title, 'revealed tile shows title');
+ok(!!(await as(AUNT, 'select gift_collection($1)', [M.id])).error, 'aunt cannot view Art of Us collection');
+ok(!!(await as(STR, 'select gift_adventure($1,$2)', [M.id, 'M07'])).error, 'stranger cannot open M07 via collection');
+ok(!!(await as(SIS, 'select gift_adventure($1,$2)', [M.id, 'M01'])).error, 'member cannot open a sealed adventure');
+ok(!!(await as(SIS, 'select gift_adventure($1,$2)', [M.id, 'T01'])).error, 'member cannot open other collection adventure');
+ok(!(await as(SIS, 'select gift_adventure($1,$2)', [M.id, 'M07'])).error, 'member opens revealed M07');
+
+// journal RLS
+ok(!(await as(SIS, `insert into gift_journal (collection_id, adventure_id, favorite_memory) values ($1,'M07','popcorn')`, [M.id])).error, 'member writes journal for revealed adventure');
+ok(!!(await as(SIS, `insert into gift_journal (collection_id, adventure_id) values ($1,'M01')`, [M.id])).error, 'journal blocked for sealed adventure');
+r = await as(SIS, `insert into gift_journal (collection_id, adventure_id) values ($1,'M07')`, [M.id]); ok(/duplicate|unique/i.test(r.error ?? ''), 'duplicate journal row blocked: ' + r.error);
+r = await as(AUNT, `select * from gift_journal`);
+ok(r.rows?.length === 0, 'aunt sees no Art of Us journal rows');
+r = await as(AUNT, `update gift_journal set notes='x' where collection_id=$1 returning 1`, [M.id]);
+ok((r.rows?.length ?? 0) === 0, 'aunt cannot update Art of Us journal');
+r = await as(GF, `select favorite_memory from gift_journal`);
+ok(r.rows?.[0]?.favorite_memory === 'popcorn', 'partner sees shared journal');
+ok(!!(await as(null, `select * from gift_journal`)).error, 'anon cannot read journals');
+
+// storage RLS
+ok(!(await as(SIS, `insert into storage.objects (bucket_id, name) values ('gift-photos', $1)`, [`${M.id}/M07/a.jpg`])).error, 'member uploads photo into own collection');
+ok(!!(await as(AUNT, `insert into storage.objects (bucket_id, name) values ('gift-photos', $1)`, [`${M.id}/M07/b.jpg`])).error, 'aunt cannot upload into Art of Us');
+r = await as(AUNT, `select name from storage.objects where bucket_id='gift-photos'`);
+ok(r.rows?.length === 0, 'aunt cannot see Art of Us photos');
+ok(!!(await as(SIS, `insert into storage.objects (bucket_id, name) values ('gift-photos', 'not-a-uuid/x.jpg')`)).error, 'bad photo path rejected');
+
+// book lock
+ok((await as(SIS, 'select gift_book($1)', [M.id])).error?.includes('book_locked'), 'book locked before 12/12');
+await db.exec(`insert into gift_progress (collection_id, adventure_id) select '${M.id}', id from gift_adventures where collection_key='montreal-for-two' on conflict do nothing;
+  insert into gift_journal (collection_id, adventure_id, completed, completed_on) select '${M.id}', id, true, current_date from gift_adventures where collection_key='montreal-for-two'
+  on conflict (collection_id, adventure_id) do update set completed = true;`);
+r = await as(SIS, 'select gift_book($1) j', [M.id]);
+ok(r.rows?.[0].j.entries.length === 12, 'book unlocks at 12/12 with 12 entries');
+ok(!!(await as(AUNT, 'select gift_book($1)', [M.id])).error, 'aunt cannot read Art of Us book');
+r = await as(SIS, 'select gift_collection($1) j', [M.id]);
+ok(r.rows?.[0].j.book_unlocked === true && r.rows[0].j.completed_count === 12, 'collection reports 12/12 + unlocked');
+
+// admin preview
+ok(!(await as(ADMIN, 'select gift_admin_preview($1)', ['T12'])).error, 'admin previews T12');
+ok(!!(await as(SIS, 'select gift_admin_preview($1)', ['T12'])).error, 'non-admin cannot use admin preview');
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

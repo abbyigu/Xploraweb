@@ -10,5 +10,7 @@ Disallow: /cart
 Disallow: /notifications
 Disallow: /reset-password
 Disallow: /forgot-password
+Disallow: /g/
+Disallow: /gift
 
 Sitemap: https://www.goxplora.ca/sitemap.xml
