@@ -10,14 +10,11 @@
   --gx-ink-soft: #5B4B40;
   --gx-gold: #9A7A45;
   --gx-line: rgba(48, 37, 30, 0.18);
-  /* GoXplora brand (mirrors --xplora-* in src/styles/theme.css). Text uses the
-     AA-safe teal; the bright fills and green are decorative only. */
-  --gx-brand: #0B7383;
-  --gx-brand-fill: #119FB3;
-  --gx-brand-teal: #33C0A3;
-  --gx-brand-green: #71D45A;
-  --gx-brand-ink: #12343B;
-  --gx-brand-gradient: linear-gradient(90deg, #119FB3, #33C0A3 55%, #71D45A);
+  /* GoXplora brand, in a muted "heritage" tone so it sits with cream, wine,
+     plum and olive instead of competing. The bright logo itself is unchanged.
+     (Site tokens: --xplora-* in src/styles/theme.css.) */
+  --gx-brand: #2F6668;        /* deep heritage teal — 6:1 on cream */
+  --gx-brand-ink: #1F3A3C;
   /* Cream envelopes with a red-wine wax seal, for both collections */
   --gx-envelope: #EFE3CC;
   --gx-envelope-light: #F7EFDF;
@@ -54,17 +51,17 @@
   --gx-wash: rgba(183, 191, 152, 0.32);
 }
 
-.gx-brandbar { height: 5px; background: var(--gx-brand-gradient); }
+.gx-brandbar { height: 0; }
 .gx-brandmark {
   display: inline-flex; align-items: center; gap: .45rem; text-decoration: none;
   font-family: 'Fraunces', var(--gx-serif); font-weight: 600; font-size: .95rem; letter-spacing: .01em;
   color: var(--gx-brand-ink);
 }
-.gx-brandmark img { width: 26px; height: 26px; border-radius: 7px; }
+.gx-brandmark img { width: 22px; height: 22px; border-radius: 6px; opacity: .9; }
 .gx-brandmark .gx-x { color: var(--gx-brand); }
 
 .gx *:focus-visible {
-  outline: 3px solid var(--gx-brand-fill);
+  outline: 3px solid var(--gx-brand);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -105,7 +102,7 @@
 .gx-btn:active { transform: translateY(1px); }
 .gx-btn-primary { background: var(--gx-accent); color: #FFF9F0; }
 .gx-btn-primary:hover { background: var(--gx-accent-deep); }
-.gx-btn-ghost { background: transparent; color: var(--gx-brand); border-color: var(--gx-brand); }
+.gx-btn-ghost { background: transparent; color: var(--gx-accent-deep); }
 .gx-btn-ghost:hover { background: rgba(255, 255, 255, 0.55); }
 .gx-btn[disabled] { opacity: 0.55; cursor: not-allowed; }
 .gx-link {
@@ -174,7 +171,7 @@
 }
 .gx-route li:not(:last-child)::after {
   content: ''; position: absolute; left: 1.08rem; top: 2.4rem; bottom: .2rem;
-  border-left: 2px dotted var(--gx-brand-teal);
+  border-left: 2px dotted var(--gx-accent-soft);
 }
 
 .gx-sources a { word-break: break-word; display: inline-flex; align-items: center; gap: 4px; }
@@ -242,9 +239,9 @@
 .gx-env-stamp > span {
   display: grid; place-items: center; width: 100%; height: 100%;
   box-sizing: border-box; border: 3px solid transparent;
-  background: linear-gradient(#FFFDF8, #FFFDF8) padding-box, linear-gradient(160deg, #119FB3, #33C0A3 60%, #71D45A) border-box;
+  background: linear-gradient(#FFFDF8, #FFFDF8) padding-box, linear-gradient(var(--gx-brand), var(--gx-brand)) border-box;
 }
-.gx-env-stamp img { width: 62%; height: auto; border-radius: 4px; }
+.gx-env-stamp img { width: 62%; height: auto; border-radius: 4px; filter: saturate(.55) sepia(.15); }
 .gx-env-flap {
   left: 0; right: 0; top: 0; height: 64%; z-index: 5;
   transform-origin: 50% 0; transform: rotateX(0deg);
@@ -295,7 +292,7 @@
 
 /* ------------------------------------------------------------ collection */
 .gx-progress { height: 10px; border-radius: 999px; background: rgba(48,37,30,.1); overflow: hidden; }
-.gx-progress > span { display: block; height: 100%; background: var(--gx-brand-gradient); border-radius: inherit; transition: width .6s ease; }
+.gx-progress > span { display: block; height: 100%; background: var(--gx-accent); border-radius: inherit; transition: width .6s ease; }
 
 .gx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; margin-top: 1.4rem; }
 @media (min-width: 640px) { .gx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
