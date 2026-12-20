@@ -1,3 +1,4 @@
+import { isGiftPath } from '../gift/giftPaths';
 declare global {
   interface Window {
     dataLayer: Record<string, unknown>[];
@@ -43,6 +44,8 @@ export function setAnalyticsConsent(v: AnalyticsConsent | null) {
 
 export function initGtag() {
   if (typeof window === 'undefined') return;
+  if (isGiftPath(window.location.pathname)) return; // private gift links: no GA
+
   if (document.querySelector(`script[src*="${GTAG_ID}"]`)) return;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag() { window.dataLayer.push(arguments as unknown as Record<string, unknown>); };

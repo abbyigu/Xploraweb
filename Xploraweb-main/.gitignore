@@ -3,3 +3,6 @@
 backups/
 supabase_data.sql
 *_data.sql
+
+# Christmas gift: private QR tokens/exports — never commit (public repo)
+gift-data/private/
