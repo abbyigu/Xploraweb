@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { Clock, Wallet, CalendarHeart, TrainFront, RotateCcw, BookHeart, LayoutGrid, ExternalLink } from 'lucide-react';
 import type { RevealResult } from './giftTypes';
 import { PostcardArt } from './PostcardArt';
+import { GiftBrand } from './GiftShell';
 
 function hostOf(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
@@ -28,7 +29,7 @@ export function AdventureView({ data, onReplay, joinHint = true }: Props) {
       <div className="gx-topbar gx-no-print">
         {is_member ? (
           <Link className="gx-link" to={`/gift/${c.id}`}>← Your collection</Link>
-        ) : <span className="gx-wordmark">GoXplora</span>}
+        ) : <GiftBrand />}
         {onReplay && (
           <button type="button" className="gx-link gx-iconlink" onClick={onReplay}>
             <RotateCcw size={16} aria-hidden="true" />Replay reveal

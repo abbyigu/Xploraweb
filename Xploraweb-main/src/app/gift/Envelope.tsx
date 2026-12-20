@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GiftAdventure } from './giftTypes';
+import { GiftBrand, giftLogoIcon } from './GiftShell';
 
 const OPEN_MS = 2700;      // seal → flap → letter → unfold
 const REDUCED_MS = 1100;
@@ -52,6 +53,7 @@ export function Envelope({ adventure, onOpenStart, onDone }: Props) {
 
   return (
     <div className="gx-stage">
+      <GiftBrand />
       <div>
         <p className="gx-eyebrow" style={{ margin: 0 }}>Christmas 2026 · No. {adventure.number}</p>
         <p className="gx-greeting" style={{ fontSize: 'clamp(2.3rem, 10vw, 3.1rem)', margin: '.2rem 0 0' }}>
@@ -70,6 +72,7 @@ export function Envelope({ adventure, onOpenStart, onDone }: Props) {
           <span className="gx-waves" />
           <span className="gx-env-ring">CHRISTMAS<br />2026</span>
         </div>
+        <div className="gx-env-stamp" aria-hidden="true"><span><img src={giftLogoIcon} alt="" /></span></div>
         <div className="gx-env-flap" />
         <button
           type="button"

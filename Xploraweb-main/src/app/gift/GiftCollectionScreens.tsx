@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-r
 import { Lock, BookHeart } from 'lucide-react';
 import { getGiftApi, type GiftApi } from './giftApi';
 import { GiftError, type CollectionTile, type CollectionView, type GiftTheme, type RevealResult } from './giftTypes';
-import { GiftLoading, GiftMessage, GiftShell } from './GiftShell';
+import { GiftBrand, GiftLoading, GiftMessage, GiftShell } from './GiftShell';
 import { AdventureView } from './AdventureView';
 
 type Load<T> = { status: 'loading' } | { status: 'ok'; data: T } | { status: 'error'; error: GiftError } | { status: 'signin' };
@@ -86,7 +86,7 @@ export function GiftCollectionScreen() {
         return (
           <GiftShell theme={c.theme} title={name}>
             <div className="gx-wrap gx-wrap-wide">
-              <div className="gx-topbar"><span className="gx-wordmark">GoXplora</span><span className="gx-eyebrow">Christmas 2026</span></div>
+              <div className="gx-topbar"><GiftBrand /><span className="gx-eyebrow">Christmas 2026</span></div>
               {params.get('welcome') && (
                 <p className="gx-banner" role="status">You’re in! Scan any card whenever the mood strikes — there’s no order and no deadline.</p>
               )}

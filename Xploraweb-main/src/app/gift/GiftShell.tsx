@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Helmet } from 'react-helmet-async';
 import type { GiftTheme } from './giftTypes';
+import logoIcon from '../../imports/Favicon.png';
 // Self-hosted (OFL) fonts — only loaded with the gift chunk, no third-party request.
 import '@fontsource/cormorant-garamond/latin-400.css';
 import '@fontsource/cormorant-garamond/latin-400-italic.css';
@@ -19,10 +20,23 @@ export function GiftShell({ theme = 'plum', title, children }: { theme?: GiftThe
         <meta name="robots" content="noindex, nofollow, noarchive" />
         <meta name="referrer" content="strict-origin" />
       </Helmet>
+      <div className="gx-brandbar" aria-hidden="true" />
       {children}
     </div>
   );
 }
+
+/** The GoXplora mark in its own brand colours, shown on every gift page. */
+export function GiftBrand() {
+  return (
+    <span className="gx-brandmark">
+      <img src={logoIcon} alt="" width={26} height={26} />
+      <span>Go<span className="gx-x">Xplora</span></span>
+    </span>
+  );
+}
+
+export { logoIcon as giftLogoIcon };
 
 export function GiftLoading({ label = 'Opening…' }: { label?: string }) {
   return (
