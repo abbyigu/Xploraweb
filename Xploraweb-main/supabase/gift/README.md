@@ -48,8 +48,8 @@ environment variables; no secrets in the repo.
 4. **Upload card photos**: Supabase → Storage → `gift-art` → upload every file in
    `gift-data/private/art/` (keep the file names exactly). Never put these in
    `public/` or the repo — each photo would spoil its outing.
-   To add photos later (e.g. *Off the Slopes*), add them to the art folder and
-   manifest, run `npm run gift:seed`, re-run the seed, and upload the files.
+   To change a photo later, replace it in the art folder and manifest, run
+   `npm run gift:seed`, re-run the seed, and upload the file.
 5. Make sure your own profile has `is_admin = true` so your test scans don't count.
 6. **Supabase → Authentication → URL configuration**: Site URL should be
    `https://www.goxplora.ca`. If email confirmation is on, recipients confirm once
@@ -77,7 +77,6 @@ environment variables; no secrets in the repo.
 
 ## Not included / known limits
 
-- *Off the Slopes* card photos: vignettes until their cards are added.
 - No map (no verified coordinates in the catalog); source links are shown instead.
 - Memory book is a print-styled page — "Save as PDF" from the browser print dialog.
 - Optional paper sound and French copy were left out of this MVP.

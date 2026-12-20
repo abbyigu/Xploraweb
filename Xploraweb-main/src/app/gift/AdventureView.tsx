@@ -3,7 +3,7 @@ import { Clock, Wallet, CalendarHeart, TrainFront, RotateCcw, BookHeart, LayoutG
 import type { RevealResult } from './giftTypes';
 import { PostcardArt } from './PostcardArt';
 import { GiftBrand } from './GiftShell';
-import artOfUsStamp from './assets/art-of-us-stamp.webp';
+import cardStamp from './assets/card-stamp.webp';
 
 function hostOf(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
@@ -26,7 +26,7 @@ export function CardHead({ theme, collection }: { theme: RevealResult['collectio
   return (
     <div className="gx-cardhead">
       <div className="gx-cardhead-left" aria-hidden="true">
-        {theme === 'plum' && <img src={artOfUsStamp} alt="" width={180} height={186} />}
+        <img src={cardStamp} alt="" width={180} height={186} />
         <span className="gx-waves" />
       </div>
       <div className="gx-cardhead-right">

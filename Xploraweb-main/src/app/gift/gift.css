@@ -49,13 +49,14 @@
   --gx-wash: rgba(180, 72, 81, 0.12);
 }
 .gx-olive {
-  --gx-frame: #6E7A3A;
-  --gx-clue: #59662E;
-  --gx-title: #2B2A1C;
-  --gx-accent: #59662E;
-  --gx-accent-deep: #434D21;
-  --gx-accent-soft: #CBD0AE;
-  --gx-wash: rgba(183, 191, 152, 0.32);
+  /* Sampled from the printed "Off the Slopes" cards */
+  --gx-frame: #245734;         /* forest green stamp frame */
+  --gx-accent: #245734;        /* place names, buttons */
+  --gx-accent-deep: #1A4127;
+  --gx-accent-soft: #C3D3C4;
+  --gx-clue: #477A55;          /* script clue (AA on cream) */
+  --gx-title: #1A1412;         /* black script titles */
+  --gx-wash: rgba(36, 87, 52, 0.12);
 }
 
 .gx-brandbar { height: 0; }

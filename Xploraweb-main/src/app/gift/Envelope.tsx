@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GiftAdventure } from './giftTypes';
-import { GiftBrand, giftLogoIcon } from './GiftShell';
-import artOfUsStamp from './assets/art-of-us-stamp.webp';
+import { GiftBrand } from './GiftShell';
+import cardStamp from './assets/card-stamp.webp';
 import type { GiftTheme } from './giftTypes';
 
 const OPEN_MS = 2700;      // seal → flap → letter → unfold
@@ -22,7 +22,7 @@ function Sprig() {
 
 interface Props {
   adventure: GiftAdventure;
-  theme: GiftTheme;
+  theme?: GiftTheme;
   onOpenStart: () => void;
   onDone: () => void;
 }
@@ -75,11 +75,7 @@ export function Envelope({ adventure, theme, onOpenStart, onDone }: Props) {
           <span className="gx-waves" />
           <span className="gx-env-ring">CHRISTMAS<br />2026</span>
         </div>
-        {theme === 'plum' ? (
-          <img className="gx-env-stamp gx-env-stamp-art" src={artOfUsStamp} alt="" aria-hidden="true" />
-        ) : (
-          <div className="gx-env-stamp" aria-hidden="true"><span><img src={giftLogoIcon} alt="" /></span></div>
-        )}
+        <img className="gx-env-stamp gx-env-stamp-art" src={cardStamp} alt="" aria-hidden="true" />
         <div className="gx-env-flap" />
         <button
           type="button"
