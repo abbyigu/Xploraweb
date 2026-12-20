@@ -9,7 +9,7 @@
 //     in the JSON flow through on re-run;
 //   • collections and card tokens are inserted only if missing, so re-running
 //     NEVER changes an invite code or a printed QR token.
-import { readFileSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { validateCatalog, COLLECTION_THEMES } from './catalog.mjs';
@@ -17,11 +17,14 @@ import { validateCatalog, COLLECTION_THEMES } from './catalog.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const catalog = JSON.parse(readFileSync(join(ROOT, 'gift-data/private/GoXplora_24_Adventures.json'), 'utf-8'));
 validateCatalog(catalog);
+// Optional private list of card photo file names: { "M01": "M01-<random>.webp", … }
+const artFile = join(ROOT, 'gift-data/private/art-manifest.json');
+const art = existsSync(artFile) ? JSON.parse(readFileSync(artFile, 'utf-8')) : {};
 
 const sqlString = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
 const adventures = catalog.collections.flatMap((c) =>
-  c.adventures.map((a) => ({ ...a, collection_key: c.id })),
+  c.adventures.map((a) => ({ ...a, collection_key: c.id, art_path: art[a.id] ?? null })),
 );
 const collections = catalog.collections.map((c) => ({
   collection_key: c.id,
@@ -43,15 +46,15 @@ with src as (
     envelope_clue text, best_season text, duration_estimate text,
     budget_cad_for_two_estimate text, transport text, route jsonb,
     couple_challenge text, memory_prompt text, check_before_leaving text,
-    sources jsonb, dietary_note text, status text)
+    sources jsonb, dietary_note text, status text, art_path text)
 )
 insert into public.gift_adventures as g (
   id, collection_key, number, title, area, category, envelope_clue, best_season,
   duration_estimate, budget_cad_for_two_estimate, transport, route,
-  couple_challenge, memory_prompt, check_before_leaving, sources, dietary_note, status)
+  couple_challenge, memory_prompt, check_before_leaving, sources, dietary_note, status, art_path)
 select id, collection_key, number, title, area, category, envelope_clue, best_season,
   duration_estimate, budget_cad_for_two_estimate, transport, route,
-  couple_challenge, memory_prompt, check_before_leaving, coalesce(sources, '[]'::jsonb), dietary_note, status
+  couple_challenge, memory_prompt, check_before_leaving, coalesce(sources, '[]'::jsonb), dietary_note, status, art_path
 from src
 on conflict (id) do update set
   collection_key = excluded.collection_key, number = excluded.number, title = excluded.title,
@@ -61,6 +64,7 @@ on conflict (id) do update set
   route = excluded.route, couple_challenge = excluded.couple_challenge,
   memory_prompt = excluded.memory_prompt, check_before_leaving = excluded.check_before_leaving,
   sources = excluded.sources, dietary_note = excluded.dietary_note, status = excluded.status,
+  art_path = coalesce(excluded.art_path, g.art_path),
   updated_at = now();
 
 insert into public.gift_collections (collection_key, title, description, theme)

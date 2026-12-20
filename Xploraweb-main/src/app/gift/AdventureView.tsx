@@ -3,6 +3,7 @@ import { Clock, Wallet, CalendarHeart, TrainFront, RotateCcw, BookHeart, LayoutG
 import type { RevealResult } from './giftTypes';
 import { PostcardArt } from './PostcardArt';
 import { GiftBrand } from './GiftShell';
+import artOfUsStamp from './assets/art-of-us-stamp.webp';
 
 function hostOf(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
@@ -17,6 +18,23 @@ interface Props {
   onReplay?: () => void;
   /** Where "Write your memories" should go when the viewer isn't a member yet. */
   joinHint?: boolean;
+}
+
+/** Header from the printed card: stamp + waves on the left, GOXPLORA and the
+ * collection name on the right. */
+export function CardHead({ theme, collection }: { theme: RevealResult['collection']['theme']; collection: string }) {
+  return (
+    <div className="gx-cardhead">
+      <div className="gx-cardhead-left" aria-hidden="true">
+        {theme === 'plum' && <img src={artOfUsStamp} alt="" width={180} height={186} />}
+        <span className="gx-waves" />
+      </div>
+      <div className="gx-cardhead-right">
+        <b>GOXPLORA</b>
+        <span>{collection.replace(/^The /i, '')}</span>
+      </div>
+    </div>
+  );
 }
 
 /** The revealed activity page. Renders every canonical field from the catalog. */
@@ -43,17 +61,13 @@ export function AdventureView({ data, onReplay, joinHint = true }: Props) {
 
       <article aria-labelledby="gx-title">
         <header className="gx-card gx-postcard">
-          <div className="gx-postcard-head">
-            <span className="gx-waves" aria-hidden="true" />
-            <span className="gx-eyebrow" style={{ textAlign: 'right' }}>
-              {collectionName(c.title)}<br />No. {a.number} · {a.id}
-            </span>
-          </div>
-          <PostcardArt id={a.id} theme={c.theme} />
+          <CardHead theme={c.theme} collection={collectionName(c.title)} />
+          <PostcardArt id={a.id} theme={c.theme} artPath={a.art_path} />
           <h1 id="gx-title" tabIndex={-1} className="gx-script gx-postcard-title" style={{ outline: 'none' }}>{a.title}</h1>
-          <p className="gx-eyebrow" style={{ margin: 0 }}>{a.area}</p>
-          <p className="gx-muted gx-small" style={{ margin: '.2rem 0 0' }}>{a.category}</p>
-          <p className="gx-clue">“{a.envelope_clue}”</p>
+          <p className="gx-clue">{a.envelope_clue}</p>
+          <p className="gx-small" style={{ margin: 0 }}>{a.duration_estimate} • {a.budget_cad_for_two_estimate} CAD est. for two</p>
+          <p className="gx-place">{a.area}</p>
+          <p className="gx-muted gx-small" style={{ margin: '.15rem 0 0' }}>No. {a.number} · {a.category}</p>
         </header>
 
         <dl className="gx-facts">

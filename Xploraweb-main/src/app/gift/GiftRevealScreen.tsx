@@ -56,7 +56,7 @@ export function GiftRevealScreen() {
   return (
     <GiftShell theme={data.collection.theme} title={showEnvelope ? undefined : data.adventure.title}>
       {showEnvelope ? (
-        <Envelope key={String(showEnvelope)} adventure={data.adventure} onOpenStart={markOpened} onDone={done} />
+        <Envelope key={String(showEnvelope)} adventure={data.adventure} theme={data.collection.theme} onOpenStart={markOpened} onDone={done} />
       ) : (
         <AdventureView data={data} onReplay={() => { setShowEnvelope(true); window.scrollTo(0, 0); }} />
       )}

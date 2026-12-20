@@ -18,7 +18,7 @@ journal with photos, and a memory book that unlocks at 12/12.
 | QR generator | `scripts/gift/export-qr.mjs` (`npm run gift:qr`) |
 | Security test | `npm run test:gift-sql` (44 checks, in-process Postgres; needs the private seed) |
 | Local preview with sample data | `VITE_GIFT_DEMO=1 npm run dev`, then open `/g/M01` or `/gift/demo-art-of-us` (needs the private catalog; never in production builds) |
-| Optional illustrations | drop `public/gift-art/<ID>.webp` (e.g. `M01.webp`, portrait ~4:3) — replaces the placeholder vignette automatically |
+| Card photos | `gift-data/private/art/*.webp` + `gift-data/private/art-manifest.json` (git-ignored). Uploaded to the public `gift-art` bucket under unguessable names; the private seed links each to its adventure. Adventures without a photo show a drawn vignette. |
 
 No new Vercel functions (the project is at the Hobby 12-function cap); no new
 environment variables; no secrets in the repo.
@@ -45,20 +45,25 @@ environment variables; no secrets in the repo.
    `https://www.goxplora.ca/` and a few existing pages still work.
 3. **Supabase → SQL editor**: run `supabase/gift/001_gift_schema.sql`, then `gift-data/private/002_gift_seed.sql`.
    The seed aborts if the result isn't exactly 24 adventures / 2 collections.
-4. Make sure your own profile has `is_admin = true` so your test scans don't count.
-5. **Supabase → Authentication → URL configuration**: Site URL should be
+4. **Upload card photos**: Supabase → Storage → `gift-art` → upload every file in
+   `gift-data/private/art/` (keep the file names exactly). Never put these in
+   `public/` or the repo — each photo would spoil its outing.
+   To add photos later (e.g. *Off the Slopes*), add them to the art folder and
+   manifest, run `npm run gift:seed`, re-run the seed, and upload the files.
+5. Make sure your own profile has `is_admin = true` so your test scans don't count.
+6. **Supabase → Authentication → URL configuration**: Site URL should be
    `https://www.goxplora.ca`. If email confirmation is on, recipients confirm once
    and then reopen their invite link (the page tells them this).
-6. **Export QR data**: run query 1 in `003_gift_admin_queries.sql`, download CSV
+7. **Export QR data**: run query 1 in `003_gift_admin_queries.sql`, download CSV
    as `gift-data/private/cards-export.csv` (git-ignored), then `npm run gift:qr`.
    It refuses to run unless all 24 IDs map to production `www.goxplora.ca/g/…` URLs.
-7. **Test before printing**: open `gift-data/private/qr/cross-check.html`, scan
+8. **Test before printing**: open `gift-data/private/qr/cross-check.html`, scan
    every QR with a phone (signed in as admin → "Admin preview" banner), check the
    right adventure/theme appears. Then do one full test as a non-admin with a
    throwaway account, and afterwards run reset query 3.
-8. **Print** with the QR PNG/SVG at ≥ 0.8 in (2 cm) square, black on white,
+9. **Print** with the QR PNG/SVG at ≥ 0.8 in (2 cm) square, black on white,
    keep the white quiet zone. Scan a printed proof.
-9. **Invites**: run query 2 and send each couple its link (both partners use
+10. **Invites**: run query 2 and send each couple its link (both partners use
    the same link). Optionally close invites (query 4) once both have joined.
 
 ## Rollback
@@ -72,7 +77,7 @@ environment variables; no secrets in the repo.
 
 ## Not included / known limits
 
-- Card illustrations: placeholder vignettes until `public/gift-art/<ID>.webp` is added.
+- *Off the Slopes* card photos: vignettes until their cards are added.
 - No map (no verified coordinates in the catalog); source links are shown instead.
 - Memory book is a print-styled page — "Save as PDF" from the browser print dialog.
 - Optional paper sound and French copy were left out of this MVP.

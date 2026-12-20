@@ -101,6 +101,10 @@ create table if not exists public.gift_journal (
   primary key (collection_id, adventure_id)
 );
 
+-- Card photo (file name in the public gift-art bucket; unguessable, set by the
+-- private seed). Added separately so re-running on an existing install works.
+alter table public.gift_adventures add column if not exists art_path text;
+
 alter table public.gift_adventures  enable row level security;
 alter table public.gift_collections enable row level security;
 alter table public.gift_card_tokens enable row level security;
@@ -141,7 +145,7 @@ returns jsonb language sql stable set search_path = public as $$
     'transport', a.transport, 'route', a.route,
     'couple_challenge', a.couple_challenge, 'memory_prompt', a.memory_prompt,
     'check_before_leaving', a.check_before_leaving, 'sources', a.sources,
-    'dietary_note', a.dietary_note
+    'dietary_note', a.dietary_note, 'art_path', a.art_path
   );
 $$;
 revoke all on function public.gift_adventure_json(public.gift_adventures) from public, anon, authenticated;
@@ -256,7 +260,7 @@ begin
            else
              jsonb_build_object(
                'number', a.number, 'envelope_clue', a.envelope_clue,
-               'id', a.id, 'title', a.title, 'area', a.area, 'category', a.category,
+               'id', a.id, 'title', a.title, 'area', a.area, 'category', a.category, 'art_path', a.art_path,
                'state', case when coalesce(j.completed, false) then 'completed' else 'revealed' end,
                'revealed_at', p.revealed_at, 'completed_on', j.completed_on,
                'has_draft', j.adventure_id is not null)
@@ -407,6 +411,13 @@ on conflict (id) do update
   set public = false,
       file_size_limit = excluded.file_size_limit,
       allowed_mime_types = excluded.allowed_mime_types;
+
+-- Card photos: public read by exact URL only (no listing policy exists, so the
+-- bucket can't be browsed). File names carry 64 random bits, so an unopened
+-- envelope's photo can't be guessed. Upload the files from gift-data/private/art.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('gift-art', 'gift-art', true, 5242880, array['image/webp', 'image/jpeg', 'image/png'])
+on conflict (id) do update set public = true, allowed_mime_types = excluded.allowed_mime_types;
 
 -- First path segment must be a collection the user belongs to.
 create or replace function public.gift_storage_member(p_name text)

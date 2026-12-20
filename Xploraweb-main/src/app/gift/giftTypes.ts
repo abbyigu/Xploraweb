@@ -17,6 +17,8 @@ export interface GiftAdventure {
   check_before_leaving: string;
   sources: string[];
   dietary_note?: string | null;
+  /** Card photo file in the public gift-art bucket (unguessable name). */
+  art_path?: string | null;
 }
 
 export interface GiftCollectionRef {
@@ -46,6 +48,7 @@ export interface CollectionTile {
   revealed_at?: string;
   completed_on?: string | null;
   has_draft?: boolean;
+  art_path?: string | null;
 }
 
 export interface CollectionView extends GiftCollectionRef {

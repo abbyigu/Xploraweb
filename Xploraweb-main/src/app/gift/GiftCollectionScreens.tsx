@@ -5,6 +5,7 @@ import { getGiftApi, type GiftApi } from './giftApi';
 import { GiftError, type CollectionTile, type CollectionView, type GiftTheme, type RevealResult } from './giftTypes';
 import { GiftBrand, GiftLoading, GiftMessage, GiftShell } from './GiftShell';
 import { AdventureView } from './AdventureView';
+import { PostcardArt } from './PostcardArt';
 
 type Load<T> = { status: 'loading' } | { status: 'ok'; data: T } | { status: 'error'; error: GiftError } | { status: 'signin' };
 
@@ -48,7 +49,7 @@ export function MemberGate<T>({ state, theme, children }: { state: Load<T>; them
   return <>{children(state.data)}</>;
 }
 
-function Tile({ t, collectionId }: { t: CollectionTile; collectionId: string }) {
+function Tile({ t, collectionId, theme }: { t: CollectionTile; collectionId: string; theme: GiftTheme }) {
   if (t.state === 'sealed') {
     return (
       <div className="gx-tile gx-tile-sealed" aria-label={`Envelope ${t.number}, still sealed. Clue: ${t.envelope_clue}`}>
@@ -65,6 +66,7 @@ function Tile({ t, collectionId }: { t: CollectionTile; collectionId: string }) 
     <Link className="gx-tile gx-tile-open" to={`/gift/${collectionId}/a/${t.id}`}>
       {t.state === 'completed' && <span className="gx-tile-done-stamp">Done</span>}
       <span className="gx-tile-no">No. {t.number}</span>
+      {t.art_path && <span className="gx-tile-art"><PostcardArt id={t.id!} theme={theme} artPath={t.art_path} size="sm" /></span>}
       <span className="gx-tile-title">{t.title}</span>
       <span className="gx-tile-meta">{t.area}</span>
       <span className="gx-tile-status">{status}</span>
@@ -107,7 +109,7 @@ export function GiftCollectionScreen() {
               </section>
 
               <div className="gx-grid">
-                {c.tiles.map((t) => <Tile key={t.number} t={t} collectionId={c.id} />)}
+                {c.tiles.map((t) => <Tile key={t.number} t={t} collectionId={c.id} theme={c.theme} />)}
               </div>
 
               <section className="gx-card" style={{ marginTop: '1.6rem', textAlign: 'center' }}>

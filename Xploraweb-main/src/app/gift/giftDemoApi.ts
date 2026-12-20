@@ -12,13 +12,18 @@ import {
 } from './giftTypes';
 import type { GiftApi } from './giftApi';
 
+// Card photos for the preview, from the private folder (empty if absent).
+const artFiles = import.meta.glob('../../../gift-data/private/art/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const artManifest = (Object.values(import.meta.glob('../../../gift-data/private/art-manifest.json', { eager: true, import: 'default' }))[0] ?? {}) as Record<string, string>;
+const artByName = Object.fromEntries(Object.entries(artFiles).map(([k, v]) => [k.split('/').pop()!, v]));
+
 const COLS = [
   { id: 'demo-art-of-us', key: 'montreal-for-two', theme: 'plum' as GiftTheme },
   { id: 'demo-off-the-slopes', key: 'townships-montreal-for-two', theme: 'olive' as GiftTheme },
 ];
 const all = catalog.collections.flatMap((c) => {
   const col = COLS.find((x) => x.key === c.id)!;
-  return c.adventures.map((a) => ({ adv: a as unknown as GiftAdventure, col: { ...col, title: c.title, description: c.description } }));
+  return c.adventures.map((a) => ({ adv: { ...(a as unknown as GiftAdventure), art_path: artManifest[a.id] ?? null }, col: { ...col, title: c.title, description: c.description } }));
 });
 
 const revealed = new Set(['M02', 'M05', 'M07', 'M11', 'T03', 'T06']);
@@ -80,7 +85,7 @@ export const demoApi: GiftApi = {
       if (!revealed.has(a.id)) return { number: a.number, envelope_clue: a.envelope_clue, state: 'sealed' as const };
       const j = journals.get(k(id, a.id));
       return {
-        number: a.number, envelope_clue: a.envelope_clue, id: a.id, title: a.title, area: a.area, category: a.category,
+        number: a.number, envelope_clue: a.envelope_clue, id: a.id, title: a.title, area: a.area, category: a.category, art_path: artManifest[a.id] ?? null,
         state: j?.completed ? 'completed' as const : 'revealed' as const, completed_on: j?.completed_on ?? null, has_draft: !!j,
       };
     });
@@ -109,6 +114,7 @@ export const demoApi: GiftApi = {
   async removePhoto(path) { blobs.delete(path); },
   async photoUrls(paths) { return Object.fromEntries(paths.filter((p) => blobs.has(p)).map((p) => [p, blobs.get(p)!])); },
   async currentUserId() { return 'demo-user'; },
+  artUrl(path) { return artByName[path] ?? null; },
 };
 
 /** Demo-only helper so the preview can show an unlocked memory book. */

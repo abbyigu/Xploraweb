@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GiftAdventure } from './giftTypes';
 import { GiftBrand, giftLogoIcon } from './GiftShell';
+import artOfUsStamp from './assets/art-of-us-stamp.webp';
+import type { GiftTheme } from './giftTypes';
 
 const OPEN_MS = 2700;      // seal → flap → letter → unfold
 const REDUCED_MS = 1100;
@@ -20,13 +22,14 @@ function Sprig() {
 
 interface Props {
   adventure: GiftAdventure;
+  theme: GiftTheme;
   onOpenStart: () => void;
   onDone: () => void;
 }
 
 /** The sealed letter. Tap the seal or the button to open; Skip goes straight
  * to the itinerary. Short (~2.7s), keyboard accessible, respects reduced motion. */
-export function Envelope({ adventure, onOpenStart, onDone }: Props) {
+export function Envelope({ adventure, theme, onOpenStart, onDone }: Props) {
   const [open, setOpen] = useState(false);
   const timer = useRef<number>();
   const doneRef = useRef(false);
@@ -72,7 +75,11 @@ export function Envelope({ adventure, onOpenStart, onDone }: Props) {
           <span className="gx-waves" />
           <span className="gx-env-ring">CHRISTMAS<br />2026</span>
         </div>
-        <div className="gx-env-stamp" aria-hidden="true"><span><img src={giftLogoIcon} alt="" /></span></div>
+        {theme === 'plum' ? (
+          <img className="gx-env-stamp gx-env-stamp-art" src={artOfUsStamp} alt="" aria-hidden="true" />
+        ) : (
+          <div className="gx-env-stamp" aria-hidden="true"><span><img src={giftLogoIcon} alt="" /></span></div>
+        )}
         <div className="gx-env-flap" />
         <button
           type="button"

@@ -39,12 +39,19 @@
 }
 
 .gx-plum {
-  --gx-accent: #77304A;
-  --gx-accent-deep: #5A2136;
-  --gx-accent-soft: #D9BCC4;
-  --gx-wash: rgba(201, 163, 174, 0.28);
+  /* Sampled from the printed "The Art of Us" cards */
+  --gx-accent: #87192D;        /* wine — place names, buttons */
+  --gx-accent-deep: #6E1324;
+  --gx-accent-soft: #E6C3C5;
+  --gx-frame: #B4484F;         /* raspberry stamp frame */
+  --gx-clue: #A23A44;          /* script clue (AA on cream) */
+  --gx-title: #1A1412;         /* black script titles */
+  --gx-wash: rgba(180, 72, 81, 0.12);
 }
 .gx-olive {
+  --gx-frame: #6E7A3A;
+  --gx-clue: #59662E;
+  --gx-title: #2B2A1C;
   --gx-accent: #59662E;
   --gx-accent-deep: #434D21;
   --gx-accent-soft: #CBD0AE;
@@ -123,13 +130,11 @@
 .gx-card + .gx-card { margin-top: 1rem; }
 .gx-card-accent { border-left: 4px solid var(--gx-accent); }
 
-/* Postal cancellation waves */
+/* Postal cancellation waves, drawn like the printed cards */
 .gx-waves {
   position: absolute; pointer-events: none;
-  width: 9rem; height: 2.6rem; opacity: .45;
-  background: repeating-radial-gradient(ellipse 40% 200% at 50% 0%, transparent 0 7px, var(--gx-ink) 7px 8px);
-  -webkit-mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
-          mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  width: 9rem; height: 2.6rem; opacity: .75;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2046%22%20fill%3D%22none%22%20stroke%3D%22%231A1412%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M2%208%20C%2022%202%2C%2038%2014%2C%2058%208%20S%2098%202%2C%20118%208%22/%3E%3Cpath%20d%3D%22M2%2014%20C%2022%208%2C%2038%2020%2C%2058%2014%20S%2098%208%2C%20118%2014%22/%3E%3Cpath%20d%3D%22M2%2020%20C%2022%2014%2C%2038%2026%2C%2058%2020%20S%2098%2014%2C%20118%2020%22/%3E%3Cpath%20d%3D%22M2%2026%20C%2022%2020%2C%2038%2032%2C%2058%2026%20S%2098%2020%2C%20118%2026%22/%3E%3Cpath%20d%3D%22M2%2032%20C%2022%2026%2C%2038%2038%2C%2058%2032%20S%2098%2026%2C%20118%2032%22/%3E%3Cpath%20d%3D%22M2%2038%20C%2022%2032%2C%2038%2044%2C%2058%2038%20S%2098%2032%2C%20118%2038%22/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* Scalloped postage-stamp frame: a sheet of perforation holes, covered in
@@ -143,12 +148,44 @@
 }
 .gx-stamp-inner { position: relative; border: 1px solid var(--gx-line); overflow: hidden; background: var(--gx-cream); outline: calc(var(--s) * .25) solid #FFFDF8; }
 
+/* Card photo in a scalloped postage-stamp frame, like the printed card */
+.gx-cardframe {
+  --r: 9px;
+  margin: 0 auto; padding: calc(var(--r) * 1.6);
+  background: var(--gx-frame, var(--gx-accent));
+  -webkit-mask:
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r)) calc(100% - 2 * var(--r)) no-repeat,
+    radial-gradient(var(--r), #0000 97%, #000) calc(-1 * var(--r)) calc(-1 * var(--r)) / calc(2 * var(--r)) calc(2 * var(--r)) round;
+          mask:
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r)) calc(100% - 2 * var(--r)) no-repeat,
+    radial-gradient(var(--r), #0000 97%, #000) calc(-1 * var(--r)) calc(-1 * var(--r)) / calc(2 * var(--r)) calc(2 * var(--r)) round;
+  filter: drop-shadow(0 6px 10px rgba(48,37,30,.18));
+}
+.gx-cardframe-lg { width: min(74%, 17.5rem); }
+.gx-cardframe-sm { --r: 5px; width: 100%; }
+.gx-cardframe-photo {
+  position: relative; aspect-ratio: 744 / 970; overflow: hidden;
+  background: var(--gx-cream); border: 6px solid #F0E8DD;
+}
+.gx-cardframe-sm .gx-cardframe-photo { border-width: 3px; }
+.gx-cardframe-photo svg { position: absolute; inset: 0; }
+
+/* Card header: stamp + cancellation waves, GOXPLORA / collection */
+.gx-cardhead { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+.gx-cardhead-left { display: flex; align-items: center; gap: .35rem; }
+.gx-cardhead-left img { width: 2.6rem; height: auto; display: block; }
+.gx-cardhead-left .gx-waves { position: static; width: 4.5rem; height: 1.6rem; opacity: .7; }
+.gx-cardhead-right { text-align: right; line-height: 1.25; }
+.gx-cardhead-right b { display: block; font-weight: 500; letter-spacing: .28em; font-size: 1.05rem; color: var(--gx-ink); }
+.gx-cardhead-right span { display: block; letter-spacing: .22em; font-size: .66rem; text-transform: uppercase; color: var(--gx-ink-soft); }
+
 /* --------------------------------------------------------- postcard hero */
 .gx-postcard { padding: 1.2rem 1.1rem 1.4rem; text-align: center; overflow: hidden; }
 .gx-postcard-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; min-height: 2.6rem; }
 .gx-postcard-head .gx-waves { position: static; flex: 0 0 auto; width: 7.5rem; }
-.gx-postcard-title { font-size: clamp(2.6rem, 11vw, 3.6rem); margin: 1rem 0 .3rem; }
-.gx-clue { font-style: italic; font-size: 1.2rem; color: var(--gx-ink-soft); margin: .4rem auto 0; max-width: 26rem; }
+.gx-postcard-title { font-size: clamp(2.6rem, 11vw, 3.6rem); margin: 1rem 0 .3rem; color: var(--gx-title, var(--gx-accent-deep)); }
+.gx-clue { font-family: var(--gx-greeting); font-size: 1.55rem; line-height: 1.25; color: var(--gx-clue, var(--gx-ink-soft)); margin: .2rem auto .5rem; max-width: 26rem; }
+.gx-place { font-weight: 700; color: var(--gx-accent); margin: .2rem 0 0; }
 
 .gx-facts { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin-top: 1rem; }
 .gx-fact { background: var(--gx-paper); border: 1px solid var(--gx-line); border-radius: 6px; padding: .7rem .8rem; }
@@ -222,8 +259,7 @@
   display: flex; align-items: center; gap: .4rem; color: var(--gx-envelope-ink);
   font-size: calc(var(--w) * .03); letter-spacing: .2em; font-weight: 700;
 }
-.gx-env-postmark .gx-waves { position: static; width: calc(var(--w) * .3); height: calc(var(--w) * .07); opacity: .5;
-  background: repeating-radial-gradient(ellipse 40% 200% at 50% 0%, transparent 0 5px, var(--gx-ink) 5px 6px); }
+.gx-env-postmark .gx-waves { position: static; width: calc(var(--w) * .3); height: calc(var(--w) * .1); opacity: .55; }
 .gx-env-ring {
   width: calc(var(--w) * .16); height: calc(var(--w) * .16); border-radius: 50%;
   border: 1.5px solid var(--gx-envelope-ink); display: grid; place-items: center; text-align: center; line-height: 1.15;
@@ -242,6 +278,7 @@
   background: linear-gradient(#FFFDF8, #FFFDF8) padding-box, linear-gradient(var(--gx-brand), var(--gx-brand)) border-box;
 }
 .gx-env-stamp img { width: 62%; height: auto; border-radius: 4px; filter: saturate(.55) sepia(.15); }
+.gx-env-stamp-art { padding: 0; background: none; height: auto; width: calc(var(--w) * .17); transform: rotate(-4deg); }
 .gx-env-flap {
   left: 0; right: 0; top: 0; height: 64%; z-index: 5;
   transform-origin: 50% 0; transform: rotateX(0deg);
@@ -323,7 +360,8 @@
 .gx-tile-open { background: var(--gx-paper); border: 1px solid var(--gx-line); box-shadow: 0 10px 22px -18px rgba(48,37,30,.6); }
 .gx-tile-open:hover { border-color: var(--gx-accent); }
 .gx-tile-no { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; color: var(--gx-ink-soft); }
-.gx-tile-title { font-family: var(--gx-script); font-size: 1.85rem; line-height: 1.05; color: var(--gx-accent-deep); margin: .45rem 0 .25rem; }
+.gx-tile-title { font-family: var(--gx-script); font-size: 1.85rem; line-height: 1.05; color: var(--gx-title, var(--gx-accent-deep)); margin: .45rem 0 .25rem; }
+.gx-tile-art { width: 62%; margin: .5rem auto .2rem; }
 .gx-tile-meta { font-size: .92rem; color: var(--gx-ink-soft); }
 .gx-tile-status { margin-top: auto; padding-top: .6rem; font-size: .9rem; font-weight: 700; color: var(--gx-accent-deep); }
 .gx-tile-done-stamp {

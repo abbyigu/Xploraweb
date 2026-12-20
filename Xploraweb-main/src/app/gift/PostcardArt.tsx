@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useArtUrl } from './useArtUrl';
 import {
   Amphora, Bike, BookOpen, Building2, Church, Clapperboard, Disc3, Flower2, Frame, Grape, Landmark,
   Leaf, Mic, Mountain, Music, Palette, Sailboat, ShoppingBasket, Sparkles, Store, Trees, Utensils,
@@ -6,9 +7,9 @@ import {
 } from 'lucide-react';
 import type { GiftTheme } from './giftTypes';
 
-// Placeholder vignettes until the illustrated card art is added. To use the
-// real artwork, drop public/gift-art/<ID>.webp (e.g. M01.webp) — it replaces
-// the vignette automatically. File names are IDs only, so nothing is spoiled.
+// The card's own photo (from the private gift-art list) sits in a scalloped
+// postage-stamp frame like the printed card. Until a card has a photo, a
+// drawn vignette is shown instead.
 const MOTIFS: Record<string, [LucideIcon, LucideIcon]> = {
   M01: [Disc3, Music], M02: [Palette, Sparkles], M03: [Amphora, Palette], M04: [Frame, Building2],
   M05: [ShoppingBasket, Utensils], M06: [Waves, Bike], M07: [Clapperboard, Sparkles], M08: [Mic, Music],
@@ -18,22 +19,23 @@ const MOTIFS: Record<string, [LucideIcon, LucideIcon]> = {
   T09: [Utensils, Wine], T10: [Building2, Frame], T11: [Music, Mic], T12: [ChefHat, BookOpen],
 };
 
-export function PostcardArt({ id, theme, size = 'lg' }: { id: string; theme: GiftTheme; size?: 'lg' | 'sm' }) {
-  const [useArt, setUseArt] = useState(true);
+export function PostcardArt({ id, theme, artPath, size = 'lg' }: { id: string; theme: GiftTheme; artPath?: string | null; size?: 'lg' | 'sm' }) {
+  const artUrl = useArtUrl(artPath);
+  const [failed, setFailed] = useState(false);
+  const useArt = !!artUrl && !failed;
   const [Main, Accent] = MOTIFS[id] ?? [Sparkles, Leaf];
-  const h = size === 'lg' ? 'clamp(11rem, 52vw, 15rem)' : '7rem';
-
   return (
-    <div className="gx-stamp" style={{ width: size === 'lg' ? 'min(78%, 19rem)' : '100%', margin: '0 auto' }} aria-hidden="true">
-      <div className="gx-stamp-inner" style={{ height: h, position: 'relative' }}>
+    <div className={`gx-cardframe gx-cardframe-${size}`} aria-hidden="true">
+      <div className="gx-cardframe-photo">
         {useArt && (
           <img
-            src={`/gift-art/${id}.webp`}
+            src={artUrl!}
             alt=""
-            onError={() => setUseArt(false)}
+            onError={() => setFailed(true)}
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 2 }}
           />
         )}
+        {!artPath && (<>
         <svg viewBox="0 0 200 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0 }}>
           <defs>
             <linearGradient id={`sky-${id}`} x1="0" y1="0" x2="0" y2="1">
@@ -72,6 +74,7 @@ export function PostcardArt({ id, theme, size = 'lg' }: { id: string; theme: Gif
             <Accent strokeWidth={1.3} style={{ position: 'absolute', right: '-38%', top: '-22%', width: size === 'lg' ? '2rem' : '1.1rem', height: 'auto', color: 'var(--gx-gold)' }} />
           </div>
         </div>
+        </>)}
       </div>
     </div>
   );

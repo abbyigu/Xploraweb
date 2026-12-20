@@ -8,6 +8,7 @@ import {
 } from './giftTypes';
 
 export const PHOTO_BUCKET = 'gift-photos';
+export const ART_BUCKET = 'gift-art';
 export const MAX_PHOTOS = 12;
 const KNOWN: GiftErrorCode[] = [
   'invalid_token', 'not_signed_in', 'invalid_invite', 'collection_full',
@@ -27,6 +28,7 @@ export interface GiftApi {
   removePhoto(path: string): Promise<void>;
   photoUrls(paths: string[]): Promise<Record<string, string>>;
   currentUserId(): Promise<string | null>;
+  artUrl(path: string): string | null;
 }
 
 function toGiftError(error: { message?: string } | null): GiftError {
@@ -96,16 +98,23 @@ const liveApi: GiftApi = {
     const { data: { session } } = await supabase.auth.getSession();
     return session?.user.id ?? null;
   },
+
+  artUrl(path) {
+    return supabase.storage.from(ART_BUCKET).getPublicUrl(path).data.publicUrl;
+  },
 };
 
 let apiPromise: Promise<GiftApi> | null = null;
 
-/** Live Supabase API. A sample-data API exists only in local preview builds
- * (VITE_GIFT_DEMO=1); production bundles never contain it. */
+/** Live Supabase API. A sample-data API exists only on the local dev server
+ * (VITE_GIFT_DEMO=1 npm run dev); production bundles never contain it. */
 export function getGiftApi(): Promise<GiftApi> {
   if (!apiPromise) {
-    apiPromise = import.meta.env.VITE_GIFT_DEMO === '1'
-      ? import('./giftDemoApi').then((m) => m.demoApi)
+    // The preview module is loaded by a runtime path, so production builds
+    // never bundle it — or the private catalog and photos it reads.
+    const demoModule = './giftDemoApi.ts';
+    apiPromise = import.meta.env.DEV && import.meta.env.VITE_GIFT_DEMO === '1'
+      ? import(/* @vite-ignore */ demoModule).then((m) => m.demoApi as GiftApi)
       : Promise.resolve(liveApi);
   }
   return apiPromise;
