@@ -224,13 +224,14 @@
 
 /* ------------------------------------------------------------- envelope */
 .gx-stage {
-  min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 2rem 1rem; text-align: center; gap: 1.6rem;
+  min-height: 100vh; min-height: 100svh; /* svh: iPhone Safari's toolbar must not push the buttons off-screen */
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 1.2rem 1rem 1.6rem; text-align: center; gap: 1.1rem;
 }
 .gx-env {
   --w: min(86vw, 360px);
   position: relative; width: var(--w); height: calc(var(--w) * .68);
-  perspective: 1100px; margin-top: calc(var(--w) * .5);
+  perspective: 1100px; margin-top: calc(var(--w) * .46);
 }
 .gx-env > * { position: absolute; }
 .gx-env-back {
@@ -243,7 +244,7 @@
   box-shadow: 0 2px 6px rgba(0,0,0,.15);
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   padding: 10% 8% 0; text-align: center;
-  transition: transform .75s cubic-bezier(.22,.8,.3,1) .85s;
+  transition: transform 1.1s cubic-bezier(.22,.8,.3,1) .9s;
 }
 .gx-env-letter .gx-script { font-size: calc(var(--w) * .1); }
 .gx-env-front {
@@ -304,12 +305,12 @@
 
 .gx-env.is-open .gx-seal { transform: translate(-50%, -50%) scale(1.25) rotate(-12deg); opacity: 0; pointer-events: none; }
 .gx-env.is-open .gx-env-flap { transform: rotateX(180deg); z-index: 1; }
-.gx-env.is-open .gx-env-letter { transform: translateY(-58%); }
+.gx-env.is-open .gx-env-letter { transform: translateY(-72%); }
 
 .gx-unfold {
   position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1.5rem;
   background: rgba(245, 238, 224, 0); pointer-events: none;
-  transition: background-color .5s ease 1.55s;
+  transition: background-color .5s ease 3s;
 }
 .gx-unfold.is-open { background: rgba(245, 238, 224, .94); pointer-events: auto; }
 .gx-unfold-sheet {
@@ -317,7 +318,7 @@
   background: var(--gx-paper); border: 1px solid var(--gx-line); border-radius: 4px;
   box-shadow: 0 30px 60px -30px rgba(48,37,30,.5);
   opacity: 0; transform: scaleY(.25) translateY(-30%); transform-origin: 50% 0;
-  transition: transform .75s cubic-bezier(.2,.9,.25,1) 1.6s, opacity .35s ease 1.6s;
+  transition: transform .75s cubic-bezier(.2,.9,.25,1) 3.05s, opacity .35s ease 3.05s;
 }
 .gx-unfold.is-open .gx-unfold-sheet { opacity: 1; transform: none; }
 .gx-unfold-sheet .gx-script { font-size: clamp(2.4rem, 10vw, 3.3rem); margin: .7rem 0 .5rem; }

@@ -4,7 +4,7 @@ import { GiftBrand } from './GiftShell';
 import cardStamp from './assets/card-stamp.webp';
 import type { GiftTheme } from './giftTypes';
 
-const OPEN_MS = 2700;      // seal → flap → letter → unfold
+const OPEN_MS = 3800;      // seal → flap → letter rises & shows its title → unfold
 const REDUCED_MS = 1100;
 
 function prefersReducedMotion() {
@@ -28,7 +28,7 @@ interface Props {
 }
 
 /** The sealed letter. Tap the seal or the button to open; Skip goes straight
- * to the itinerary. Short (~2.7s), keyboard accessible, respects reduced motion. */
+ * to the itinerary. About 4s, keyboard accessible, respects reduced motion. */
 export function Envelope({ adventure, theme, onOpenStart, onDone }: Props) {
   const [open, setOpen] = useState(false);
   const timer = useRef<number>();
