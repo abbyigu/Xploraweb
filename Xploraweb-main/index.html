@@ -49,6 +49,11 @@
 
     <body>
       <div id="root"></div>
+      <script>
+        // The static home-page snapshot is served for every path. Don't flash it on the
+        // private gift pages (/g/…, /gift…): clear it and show the gift cream colour instead.
+        (function(){var p=location.pathname;if(/^\/(g\/|gift(\/|$))/.test(p)){document.documentElement.style.background="#F5EEE0";var r=document.getElementById("root");if(r)r.innerHTML="";}})();
+      </script>
       <script type="module" src="/src/main.tsx"></script>
     </body>
   </html>
