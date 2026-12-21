@@ -74,6 +74,48 @@ function Tile({ t, collectionId, theme }: { t: CollectionTile; collectionId: str
   );
 }
 
+/** Opt-in switch: lets Ariel read this couple's journal + photos to help make
+ * their printed memory book. Off by default; either partner can switch it off. */
+function SharingCard({ collectionId }: { collectionId: string }) {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    let alive = true;
+    getGiftApi().then((api) => api.getSharing(collectionId)).then((v) => alive && setOn(v)).catch(() => alive && setOn(null));
+    return () => { alive = false; };
+  }, [collectionId]);
+  if (on === null) return null;
+  async function toggle() {
+    if (busy) return;
+    const next = !on;
+    setBusy(true); setErr(''); setOn(next);
+    try { setOn(await (await getGiftApi()).setSharing(collectionId, next)); }
+    catch { setOn(!next); setErr('That didn’t save. Please try again.'); }
+    finally { setBusy(false); }
+  }
+  return (
+    <section className="gx-card" style={{ marginTop: '1rem' }} aria-label="Sharing for the memory book">
+      <div className="gx-switch-row">
+        <div>
+          <p style={{ margin: 0, fontWeight: 700 }}>Share your memories with Ariel for your book</p>
+          <p className="gx-muted gx-small" style={{ margin: '.25rem 0 0' }}>
+            {on
+              ? 'On. Ariel can read your journal entries and photos so she can help make your printed memory book.'
+              : 'Off. Only the two of you can see your journal and photos. Switch it on when you’d like Ariel to help with your book.'}
+            {' '}You can change this at any time.
+          </p>
+        </div>
+        <button type="button" role="switch" aria-checked={on} aria-label="Share my memories with Ariel for the memory book"
+          className={`gx-switch${on ? ' is-on' : ''}`} onClick={toggle} disabled={busy}>
+          <span className="gx-switch-knob" />
+        </button>
+      </div>
+      {err && <p role="alert" className="gx-small" style={{ color: 'var(--gx-accent-deep)', margin: '.5rem 0 0' }}>{err}</p>}
+    </section>
+  );
+}
+
 /** /gift/:collectionId — twelve envelopes, any order, progress out of 12. */
 export function GiftCollectionScreen() {
   const { collectionId = '' } = useParams();
@@ -127,6 +169,7 @@ export function GiftCollectionScreen() {
                   </>
                 )}
               </section>
+              <SharingCard collectionId={c.id} />
               <p className="gx-muted gx-small" style={{ textAlign: 'center', marginTop: '1.4rem' }}>Sealed envelopes open only by scanning their card.</p>
             </div>
           </GiftShell>

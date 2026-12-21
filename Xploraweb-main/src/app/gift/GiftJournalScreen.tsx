@@ -163,7 +163,7 @@ function JournalForm({ adv, entry: initial, urls: initialUrls }: Loaded) {
               </label>
             )}
           </div>
-          <small className="gx-muted" style={{ display: 'block', marginTop: '.4rem', fontSize: '.9rem' }}>Private to the two of you. Photos are resized before upload.</small>
+          <small className="gx-muted" style={{ display: 'block', marginTop: '.4rem', fontSize: '.9rem' }}>Private to the two of you, unless you choose to share your memories for the book. Photos are resized before upload.</small>
         </fieldset>
 
         <label className="gx-field"><span>Favourite memory</span>

@@ -51,6 +51,7 @@ function persist() {
   try { sessionStorage.setItem(SS, JSON.stringify({ revealed: [...revealed], journals: [...journals] })); } catch { /* ignore */ }
 }
 
+const sharing = new Set<string>();
 const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 function find(id: string) {
   const hit = all.find((x) => x.adv.id === id.toUpperCase());
@@ -113,6 +114,8 @@ export const demoApi: GiftApi = {
   },
   async removePhoto(path) { blobs.delete(path); },
   async photoUrls(paths) { return Object.fromEntries(paths.filter((p) => blobs.has(p)).map((p) => [p, blobs.get(p)!])); },
+  async getSharing(c) { await wait(120); return sharing.has(c); },
+  async setSharing(c, share) { await wait(250); if (share) sharing.add(c); else sharing.delete(c); return share; },
   async currentUserId() { return 'demo-user'; },
   artUrl(path) { return artByName[path] ?? null; },
 };
