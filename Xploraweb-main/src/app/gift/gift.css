@@ -184,7 +184,7 @@
 .gx-postcard { padding: 1.2rem 1.1rem 1.4rem; text-align: center; overflow: hidden; }
 .gx-postcard-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; min-height: 2.6rem; }
 .gx-postcard-head .gx-waves { position: static; flex: 0 0 auto; width: 7.5rem; }
-.gx-postcard-title { font-size: clamp(2.6rem, 11vw, 3.6rem); margin: 1rem 0 .3rem; color: var(--gx-title, var(--gx-accent-deep)); }
+.gx-postcard-title { font-size: clamp(2.6rem, 11vw, 3.6rem); margin: 1rem 0 .3rem; text-wrap: balance; color: var(--gx-title, var(--gx-accent-deep)); }
 .gx-clue { font-family: var(--gx-greeting); font-size: 1.55rem; line-height: 1.25; color: var(--gx-clue, var(--gx-ink-soft)); margin: .2rem auto .5rem; max-width: 26rem; }
 .gx-place { font-weight: 700; color: var(--gx-accent); margin: .2rem 0 0; }
 
@@ -361,7 +361,7 @@
 .gx-tile-open { background: var(--gx-paper); border: 1px solid var(--gx-line); box-shadow: 0 10px 22px -18px rgba(48,37,30,.6); }
 .gx-tile-open:hover { border-color: var(--gx-accent); }
 .gx-tile-no { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; color: var(--gx-ink-soft); }
-.gx-tile-title { font-family: var(--gx-script); font-size: 1.85rem; line-height: 1.05; color: var(--gx-title, var(--gx-accent-deep)); margin: .45rem 0 .25rem; }
+.gx-tile-title { font-family: var(--gx-script); font-size: 1.85rem; line-height: 1.05; color: var(--gx-title, var(--gx-accent-deep)); margin: .45rem 0 .25rem; text-wrap: balance; }
 .gx-tile-art { width: 62%; margin: .5rem auto .2rem; }
 .gx-tile-meta { font-size: .92rem; color: var(--gx-ink-soft); }
 .gx-tile-status { margin-top: auto; padding-top: .6rem; font-size: .9rem; font-weight: 700; color: var(--gx-accent-deep); }
