@@ -27,6 +27,8 @@ export interface GiftApi {
   uploadPhoto(collectionId: string, adventureId: string, file: Blob): Promise<PhotoRef>;
   removePhoto(path: string): Promise<void>;
   photoUrls(paths: string[]): Promise<Record<string, string>>;
+  getSharing(collectionId: string): Promise<boolean>;
+  setSharing(collectionId: string, share: boolean): Promise<boolean>;
   currentUserId(): Promise<string | null>;
   artUrl(path: string): string | null;
 }
@@ -93,6 +95,9 @@ const liveApi: GiftApi = {
     for (const row of data ?? []) if (row.path && row.signedUrl) out[row.path] = row.signedUrl;
     return out;
   },
+
+  getSharing: (c) => rpc('gift_get_sharing', { p_collection: c }),
+  setSharing: (c, share) => rpc('gift_set_sharing', { p_collection: c, p_share: share }),
 
   async currentUserId() {
     const { data: { session } } = await supabase.auth.getSession();

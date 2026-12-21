@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
-import { Ticket, Star, TrendingUp, Archive, Trash2, RotateCcw, Clock, MessageSquare, Check, X, Tag, Crown, DollarSign, MapPin, FileText, Users, Eye, EyeOff, ChevronDown, ChevronUp, Building2, Map } from 'lucide-react';
+import { useState, useEffect, lazy, Suspense } from 'react';
+import { Ticket, Star, TrendingUp, Archive, Trash2, RotateCcw, Clock, MessageSquare, Check, X, Tag, Crown, DollarSign, MapPin, FileText, Users, Eye, EyeOff, ChevronDown, ChevronUp, Building2, Map, Gift } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { AdminExperiencePanel } from './AdminExperiencePanel';
 import { AdminSpotsPanel } from './AdminSpotsPanel';
 import { AdminNeighbourhoodsPanel } from './AdminNeighbourhoodsPanel';
 import { AdminSiteContentPanel } from './AdminSiteContentPanel';
+const AdminGiftPanel = lazy(() => import('./AdminGiftPanel').then((m) => ({ default: m.AdminGiftPanel })));
 import { AdminNeighbourhoodReviewCard } from './AdminNeighbourhoodReviewCard';
 import { AdminItineraryReviewCard } from './AdminItineraryReviewCard';
 import { experiences as staticExperiences } from '../data/products';
@@ -87,7 +88,7 @@ function daysLeft(archivedAt: string): number {
 
 export function AdminPanel() {
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'outings' | 'spots' | 'neighbourhoods' | 'content' | 'archive' | 'reviews' | 'pricing' | 'businesses'>('outings');
+  const [activeTab, setActiveTab] = useState<'outings' | 'spots' | 'neighbourhoods' | 'content' | 'archive' | 'reviews' | 'pricing' | 'businesses' | 'gift'>('outings');
   const [stats, setStats] = useState<Stats>({ total: 0, active: 0, draft: 0, free: 0, paid: 0, totalSpots: 0, spotsTotal: 0, partnerOffers: 0, archived: 0 });
   const [archived, setArchived] = useState<ArchivedExp[]>([]);
   const [pendingReviews, setPendingReviews] = useState<PendingReview[]>([]);
@@ -320,6 +321,13 @@ export function AdminPanel() {
           >
             <Tag className="w-3.5 h-3.5" />
             Pricing
+          </button>
+          <button
+            onClick={() => setActiveTab('gift')}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 'gift' ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+          >
+            <Gift className="w-3.5 h-3.5" />
+            Gift books
           </button>
         </div>
 
@@ -567,6 +575,12 @@ export function AdminPanel() {
         )}
 
         {activeTab === 'pricing' && <PricingPanel />}
+
+        {activeTab === 'gift' && (
+          <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+            <AdminGiftPanel />
+          </Suspense>
+        )}
 
         {activeTab === 'archive' && (
           <div className="space-y-4">

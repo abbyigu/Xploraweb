@@ -40,6 +40,9 @@ for (const f of [DIR + '001_gift_schema.sql', SEED, SEED, DIR + '001_gift_schema
   await db.exec(readFileSync(f, 'utf-8'));   // twice each → idempotency check
 }
 
+// 005: opt-in sharing with the memory-book keeper (run twice → idempotent).
+for (const f of [DIR + '005_gift_share.sql', DIR + '005_gift_share.sql']) await db.exec(readFileSync(f, 'utf-8'));
+
 let pass = 0, fail = 0;
 const ok = (cond, msg) => { cond ? pass++ : fail++; console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}`); };
 async function as(user, sql, params = []) {
@@ -142,6 +145,37 @@ ok(r.rows?.[0].j.book_unlocked === true && r.rows[0].j.completed_count === 12, '
 // admin preview
 ok(!(await as(ADMIN, 'select gift_admin_preview($1)', ['T12'])).error, 'admin previews T12');
 ok(!!(await as(SIS, 'select gift_admin_preview($1)', ['T12'])).error, 'non-admin cannot use admin preview');
+
+// opt-in sharing with the admin (005)
+ok(!(await as(SIS, 'select gift_get_sharing($1) s', [M.id])).error && (await as(SIS, 'select gift_get_sharing($1) s', [M.id])).rows[0].s === false, 'sharing is OFF by default');
+ok((await as(ADMIN, 'select gift_admin_shared_list() j')).rows[0].j.length === 0, 'admin sees no shared collections by default');
+ok((await as(ADMIN, 'select gift_admin_shared_collection($1)', [M.id])).error?.includes('not_shared'), 'admin cannot read an unshared collection');
+r = await as(ADMIN, `select name from storage.objects where bucket_id='gift-photos'`);
+ok(r.rows?.length === 0, 'admin cannot see unshared photos');
+ok(!!(await as(AUNT, 'select gift_set_sharing($1, true)', [M.id])).error, 'aunt cannot switch sharing on for Art of Us');
+ok(!!(await as(STR, 'select gift_get_sharing($1)', [M.id])).error, 'stranger cannot read sharing state');
+ok(!!(await as(null, 'select gift_set_sharing($1, true)', [M.id])).error, 'anon cannot set sharing');
+ok(!!(await as(SIS, 'select gift_admin_shared_list()')).error, 'non-admin cannot call admin list');
+ok(!!(await as(SIS, 'select gift_admin_shared_collection($1)', [M.id])).error, 'member cannot call admin read');
+
+ok((await as(GF, 'select gift_set_sharing($1, true) s', [M.id])).rows?.[0].s === true, 'partner switches sharing on');
+r = await as(ADMIN, 'select gift_admin_shared_list() j');
+ok(r.rows[0].j.length === 1 && r.rows[0].j[0].id === M.id, 'admin sees only the shared collection (not Off the Slopes)');
+r = await as(ADMIN, 'select gift_admin_shared_collection($1) j', [M.id]);
+ok(r.rows?.[0].j.entries.length === 12 && r.rows[0].j.entries.some(e => e.favorite_memory === 'popcorn'), 'admin reads shared journal entries');
+ok(!!(await as(ADMIN, 'select gift_admin_shared_collection($1)', [T.id])).error, 'admin still cannot read the unshared collection');
+r = await as(ADMIN, `select name from storage.objects where bucket_id='gift-photos'`);
+ok(r.rows?.length === 1, 'admin can see shared photos');
+ok(!!(await as(ADMIN, `insert into storage.objects (bucket_id, name) values ('gift-photos', $1)`, [`${M.id}/M07/c.jpg`])).error, 'admin cannot upload into a shared collection');
+r = await as(AUNT, `select name from storage.objects where bucket_id='gift-photos'`);
+ok(r.rows?.length === 0, 'sharing does not expose photos to other couples');
+r = await as(ADMIN, `select * from gift_journal`);
+ok(!!r.error || r.rows?.length === 0, 'admin has no direct table access to journals');
+
+ok((await as(SIS, 'select gift_set_sharing($1, false) s', [M.id])).rows?.[0].s === false, 'member switches sharing off');
+ok((await as(ADMIN, 'select gift_admin_shared_collection($1)', [M.id])).error?.includes('not_shared'), 'admin loses access immediately after switch-off');
+r = await as(ADMIN, `select name from storage.objects where bucket_id='gift-photos'`);
+ok(r.rows?.length === 0, 'admin loses photo access after switch-off');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
