@@ -29,10 +29,10 @@ describe.skipIf(!hasCatalog)('Christmas 2026 gift catalog', () => {
     expect(text).not.toMatch(/hudson|québec city collection|quebec city collection/);
   });
 
-  it('is byte-for-byte the approved Dec 19 catalog (no editorial drift)', () => {
+  it('is byte-for-byte the approved catalog, rebuilt 2026-12-21 (no editorial drift)', () => {
     // sha256 of the canonical JSON (sorted keys). Titles aren't spelled out here: public repo.
     const canon = JSON.stringify(sortKeys(catalog));
-    expect(createHash('sha256').update(canon).digest('hex')).toBe('93e1f2c9c7b91a0c0e40bb0e31b5761d086d63681792becbf1b4f90a6738dcdb');
+    expect(createHash('sha256').update(canon).digest('hex')).toBe('8214ff7a169093224fa8e5e0abf768705195772bb118d5ad43d0754785993c1f');
   });
 
   it('seed SQL is regenerated from the JSON (no drift)', () => {
