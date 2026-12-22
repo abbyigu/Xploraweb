@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GiftAdventure } from './giftTypes';
-import { CompassMark, GiftBrand } from './GiftShell';
+import { SealMark, GiftBrand } from './GiftShell';
 import cardStamp from './assets/card-stamp.webp';
 import type { GiftTheme } from './giftTypes';
 
@@ -75,7 +75,7 @@ export function Envelope({ adventure, theme, onOpenStart, onDone }: Props) {
           aria-label="Break the seal and open your letter"
           tabIndex={-1}
         >
-          <CompassMark />
+          <SealMark />
         </button>
       </div>
 

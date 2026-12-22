@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router';
-import { Lock, BookHeart, Compass, Check } from 'lucide-react';
+import { Lock, BookHeart, Leaf, Check } from 'lucide-react';
 import { getGiftApi, type GiftApi } from './giftApi';
 import { GiftError, type CollectionTile, type CollectionView, type GiftTheme, type RevealResult } from './giftTypes';
-import { CompassMark, GiftBrand, GiftLoading, GiftMessage, GiftShell } from './GiftShell';
+import { SealMark, GiftBrand, GiftLoading, GiftMessage, GiftShell } from './GiftShell';
 import { AdventureView } from './AdventureView';
 import { useArtUrl } from './useArtUrl';
 
@@ -76,8 +76,13 @@ function Tile({ t, collectionId }: { t: CollectionTile; collectionId: string; th
     // Locked: nothing about the adventure beyond the clue printed on its card.
     return (
       <div className="gx-tile gx-tile-sealed" aria-label={`Envelope ${t.number}, still sealed. Clue: ${t.envelope_clue}`}>
+        <svg className="gx-tile-paper" viewBox="0 0 100 84" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path className="gx-fold" d="M0 84 L50 40 L100 84" />
+          <path className="gx-flap" d="M0 0 H100 L50 46 Z" />
+        </svg>
         <span className="gx-tile-no">No. {t.number}</span>
-        <span className="gx-tile-seal" aria-hidden="true"><CompassMark /></span>
+        <span className="gx-tile-postmark" aria-hidden="true">XMAS<br />2026</span>
+        <span className="gx-tile-seal" aria-hidden="true"><SealMark /></span>
         <span className="gx-tile-clue">{t.envelope_clue}</span>
       </div>
     );
@@ -91,7 +96,7 @@ function Tile({ t, collectionId }: { t: CollectionTile; collectionId: string; th
       <span className="gx-tile-photo">
         {photo && !broken
           ? <img src={photo} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
-          : <span className="gx-tile-photo-empty" aria-hidden="true"><Compass size={30} strokeWidth={1.3} /></span>}
+          : <span className="gx-tile-photo-empty" aria-hidden="true"><Leaf size={30} strokeWidth={1.3} /></span>}
         <span className="gx-tile-no gx-pill-on-photo">No. {t.number}</span>
         {completed && <span className="gx-tile-done"><Check size={13} aria-hidden="true" />Done</span>}
         {personal && <span className="gx-tile-yours">Your photo</span>}
@@ -161,13 +166,13 @@ export function GiftCollectionScreen() {
         return (
           <GiftShell theme={c.theme} title={name}>
             <div className="gx-wrap gx-wrap-wide">
-              <div className="gx-topbar"><GiftBrand /><span className="gx-pill">Christmas 2026</span></div>
+              <div className="gx-topbar"><GiftBrand /><span className="gx-waves gx-topwaves" aria-hidden="true" /><span className="gx-pill">Christmas 2026</span></div>
               {params.get('welcome') && (
                 <p className="gx-banner" role="status">You’re in! Scan any card whenever the mood strikes — there’s no order and no deadline.</p>
               )}
               <header className="gx-hero">
                 <p className="gx-eyebrow gx-eyebrow-dot" style={{ margin: 0 }}>{place}</p>
-                <h1 className="gx-display gx-hero-title">{name}</h1>
+                <h1 className="gx-script gx-hero-title">{name}</h1>
                 <p className="gx-muted gx-hero-sub">{c.description}</p>
               </header>
 
@@ -191,7 +196,7 @@ export function GiftCollectionScreen() {
               <section className={`gx-card gx-bookcard${c.book_unlocked ? ' is-ready' : ''}`}>
                 {c.book_unlocked ? (
                   <>
-                    <h2 className="gx-display" style={{ fontSize: '1.5rem', margin: 0 }}>Your memory book is ready</h2>
+                    <p className="gx-greeting" style={{ fontSize: '2.2rem', margin: 0 }}>Your memory book is ready</p>
                     <p className="gx-muted" style={{ margin: '.3rem 0 0' }}>Twelve adventures, kept together.</p>
                     <Link className="gx-btn gx-btn-primary" style={{ marginTop: '1rem' }} to={`/gift/${c.id}/book`}><BookHeart size={18} aria-hidden="true" />Open your memory book</Link>
                   </>

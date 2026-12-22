@@ -132,7 +132,7 @@ export function AdventureView({ data, onReplay, joinHint = true }: Props) {
           </>
         ) : joinHint && !admin_preview ? (
           <div className="gx-card" style={{ textAlign: 'center', width: '100%' }}>
-            <h2 className="gx-display" style={{ fontSize: '1.45rem', margin: 0 }}>Keep your memories together</h2>
+            <p className="gx-greeting" style={{ fontSize: '1.9rem', margin: 0 }}>Keep your memories together</p>
             <p className="gx-muted" style={{ margin: '.4rem 0 1rem' }}>
               Sign in to your shared collection to add photos and favourite moments after your outing.
             </p>
@@ -142,7 +142,7 @@ export function AdventureView({ data, onReplay, joinHint = true }: Props) {
       </div>
 
       <p className="gx-muted gx-small" style={{ textAlign: 'center', marginTop: '2rem' }}>
-        <span className="gx-display" style={{ fontSize: '1.05rem', fontStyle: 'italic', fontWeight: 400 }}>Explore together. Make memories.</span>
+        <span className="gx-greeting" style={{ fontSize: '1.5rem' }}>Explore together. Make memories.</span>
       </p>
     </div>
   );

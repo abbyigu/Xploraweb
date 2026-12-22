@@ -5,15 +5,11 @@ import logoIcon from '../../imports/Favicon.png';
 import logoPng from './assets/goxplora-logo.png';
 import logoWebp from './assets/goxplora-logo.webp';
 // Self-hosted (OFL) fonts — only loaded with the gift chunk, no third-party request.
-// Fraunces (headings) + Inter (body) are the GoXplora brand fonts; the two
-// script faces are kept for the postcards only.
-import '@fontsource/fraunces/latin-400.css';
-import '@fontsource/fraunces/latin-400-italic.css';
-import '@fontsource/fraunces/latin-600.css';
-import '@fontsource/fraunces/latin-700.css';
-import '@fontsource/inter/latin-400.css';
-import '@fontsource/inter/latin-500.css';
-import '@fontsource/inter/latin-600.css';
+// Cormorant Garamond for text, Great Vibes + Pinyon Script for handwriting.
+import '@fontsource/cormorant-garamond/latin-400.css';
+import '@fontsource/cormorant-garamond/latin-400-italic.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-700.css';
 import '@fontsource/great-vibes/latin-400.css';
 import '@fontsource/pinyon-script/latin-400.css';
 import './gift.css';
@@ -45,18 +41,12 @@ export function GiftBrand() {
   );
 }
 
-/** Deep-teal compass seal (replaces the old wax seal). Decorative. */
-export function CompassMark() {
+/** The little sprig pressed into the wax seal. Decorative. */
+export function SealMark() {
   return (
-    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">
-      <circle cx="24" cy="24" r="18.5" stroke="currentColor" strokeWidth="1.3" opacity=".75" />
-      <g stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity=".9">
-        <path d="M24 3.5v4M24 40.5v4M3.5 24h4M40.5 24h4" />
-      </g>
-      <path d="M24 10.5 28.6 24 24 37.5 19.4 24Z" fill="currentColor" opacity=".28" />
-      <path d="M24 10.5 28.6 24H19.4Z" fill="#33C0A3" />
-      <path d="M24 37.5 19.4 24h9.2Z" fill="currentColor" opacity=".6" />
-      <circle cx="24" cy="24" r="2" fill="#12343B" stroke="currentColor" strokeWidth="1" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true" focusable="false">
+      <path d="M12 21V8" /><path d="M12 13c-3 0-5-2-5-5 3 0 5 2 5 5Z" /><path d="M12 11c3 0 5-2 5-5-3 0-5 2-5 5Z" />
+      <path d="M12 8c0-2 1-4 3-5" />
     </svg>
   );
 }
@@ -66,7 +56,7 @@ export { logoIcon as giftLogoIcon };
 export function GiftLoading({ label = 'Opening…' }: { label?: string }) {
   return (
     <div className="gx-stage" role="status" aria-live="polite">
-      <div className="gx-seal gx-seal-loading" aria-hidden="true"><CompassMark /></div>
+      <div className="gx-seal gx-seal-loading" aria-hidden="true"><SealMark /></div>
       <p className="gx-muted">{label}</p>
     </div>
   );
@@ -75,7 +65,7 @@ export function GiftLoading({ label = 'Opening…' }: { label?: string }) {
 export function GiftMessage({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="gx-wrap" style={{ paddingTop: '18vh', textAlign: 'center' }}>
-      <h1 className="gx-display" style={{ fontSize: '1.9rem', margin: 0 }}>{title}</h1>
+      <h1 className="gx-greeting" style={{ fontSize: '2.6rem', margin: 0, fontWeight: 400 }}>{title}</h1>
       <div className="gx-muted" style={{ marginTop: '.8rem' }}>{children}</div>
     </div>
   );

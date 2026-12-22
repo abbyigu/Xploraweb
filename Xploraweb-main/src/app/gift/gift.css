@@ -509,3 +509,167 @@
 }
 .gx-switch.is-on .gx-switch-knob { left: 1.68rem; background: var(--gx-green); }
 @media (prefers-reduced-motion: reduce) { .gx-switch, .gx-switch-knob { transition: none; } }
+
+
+/* ==========================================================================
+   Keepsake skin — the plum / olive stationery character (cream paper,
+   handwriting, wax seals, rotated stamps) on top of the new dashboard
+   structure. Everything above stays; this block only changes the look.
+   ========================================================================== */
+.gx {
+  --gx-ground: #F5EEE0;
+  --gx-surface: #FBF7EE;
+  --gx-ink: #30251E;
+  --gx-ink-soft: #5B4B40;
+  --gx-line: rgba(48, 37, 30, 0.18);
+  --gx-serif: 'Cormorant Garamond', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --gx-sans: 'Cormorant Garamond', Georgia, serif;
+  --gx-accent: var(--gx-pc-accent, #87192D);
+  --gx-accent-deep: var(--gx-pc-accent-deep, #6E1324);
+  --gx-accent-soft: var(--gx-pc-accent-soft, #E6C3C5);
+  --gx-deep: var(--gx-accent-deep);
+  --gx-teal: var(--gx-pc-frame, #B4484F);
+  --gx-mist: var(--gx-accent-soft);
+  --gx-green: var(--gx-accent);
+  --gx-seal: #74202F;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  font-variant-numeric: lining-nums;
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--gx-frame, #B4484F) 14%, transparent), transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .19 0 0 0 0 .15 0 0 0 0 .12 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.gx h1, .gx h2, .gx h3, .gx .gx-display { font-family: var(--gx-serif); }
+.gx-olive { --gx-frame: #245734; }
+.gx-plum { --gx-frame: #B4484F; }
+
+.gx *:focus-visible { outline-color: var(--gx-accent); }
+.gx-eyebrow { font-family: var(--gx-serif); letter-spacing: .22em; font-size: .78rem; }
+.gx-h2 { font-size: 1.55rem; color: var(--gx-ink); }
+.gx-display { color: var(--gx-accent-deep); }
+.gx-fact dt, .gx-tile-no { letter-spacing: .18em; }
+
+/* buttons + links */
+.gx-btn { font-family: var(--gx-serif); font-size: 1.08rem; letter-spacing: .03em; border-color: var(--gx-accent); }
+.gx-btn-primary { background: var(--gx-accent); color: #FFF9F0; border-color: var(--gx-accent); box-shadow: none; }
+.gx-btn-primary:hover { background: var(--gx-accent-deep); }
+.gx-btn-ghost { color: var(--gx-accent-deep); }
+.gx-btn-ghost:hover { background: rgba(255, 255, 255, .55); }
+.gx-link { color: var(--gx-accent-deep); text-decoration-color: currentColor; font-weight: 600; }
+.gx-sources .gx-link { color: var(--gx-accent-deep); }
+
+/* paper */
+.gx-card { border-radius: 10px; background: var(--gx-surface);
+  box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 10px 28px -18px rgba(48, 37, 30, .45); }
+.gx-card-accent { background: var(--gx-surface); border-color: var(--gx-line); border-left: 4px solid var(--gx-accent); }
+.gx-banner { background: var(--gx-accent-soft); border: 0; color: var(--gx-ink); border-radius: 6px; }
+.gx-fact { background: var(--gx-surface); border-radius: 8px; }
+.gx-fact dt svg { color: var(--gx-teal); }
+.gx-fact dd { font-size: 1.08rem; }
+.gx-divider { border-top: 1px solid var(--gx-line); border-bottom: 1px solid var(--gx-line); height: 7px; }
+.gx-route li::before { background: var(--gx-accent); box-shadow: none; font-family: var(--gx-serif); font-weight: 700; font-size: 1.05rem; }
+.gx-route li:not(:last-child)::after { border-left-color: var(--gx-accent-soft); }
+
+/* dashboard */
+.gx-topbar .gx-topwaves { position: static; flex: 1 1 auto; max-width: 5.5rem; height: 1.6rem; opacity: .6; }
+.gx-brandmark img { height: 34px; }
+.gx-pill {
+  background: transparent; color: var(--gx-accent-deep); border: 1.5px dashed var(--gx-accent);
+  font-family: var(--gx-serif); letter-spacing: .2em; font-size: .72rem; font-weight: 700; transform: rotate(2deg);
+}
+.gx-hero-title { font-family: var(--gx-script); font-weight: 400; font-size: clamp(3rem, 13vw, 4.4rem); line-height: 1.05; letter-spacing: 0; margin: .2rem 0 .4rem; color: var(--gx-title, var(--gx-accent-deep)); }
+.gx-hero-sub { font-size: 1.15rem; }
+.gx-progress-top strong { font-family: var(--gx-serif); font-size: 1.3rem; }
+.gx-bignum { color: var(--gx-accent-deep); }
+.gx-bignum b { font-family: var(--gx-script); font-weight: 400; font-size: 3.6rem; }
+.gx-progress { background: rgba(48, 37, 30, .1); }
+.gx-progress > span { background: var(--gx-accent); }
+
+.gx-tile { border-radius: 8px; }
+.gx-tile:nth-child(odd) { transform: rotate(-.5deg); }
+.gx-tile:nth-child(even) { transform: rotate(.45deg); }
+.gx-tile-open:hover { transform: rotate(0) translateY(-2px); border-color: var(--gx-accent); }
+.gx-tile-open { background: var(--gx-surface); }
+.gx-tile-sealed .gx-tile-seal {
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.3), transparent 40%), var(--gx-seal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gx-seal) 80%, black);
+  color: rgba(255, 228, 214, .8);
+}
+.gx-tile-sealed .gx-tile-clue { font-size: 1.02rem; }
+.gx-tile-photo { margin: .55rem .55rem 0; border: 5px solid #fff; border-radius: 2px; box-shadow: 0 4px 10px -6px rgba(0,0,0,.45); background: var(--gx-accent-soft); }
+.gx-tile-photo-empty { color: var(--gx-accent); }
+.gx-pill-on-photo { background: rgba(251, 247, 238, .94); color: var(--gx-ink-soft); top: .45rem; left: .45rem; letter-spacing: .16em; }
+.gx-tile-done {
+  background: transparent; color: var(--gx-accent); border: 2px solid var(--gx-accent); border-radius: 4px;
+  top: .5rem; right: .35rem; transform: rotate(10deg); letter-spacing: .16em; font-weight: 800; background: rgba(251,247,238,.85);
+}
+.gx-tile-yours { background: rgba(251,247,238,.94); color: var(--gx-accent-deep); }
+.gx-tile-body { padding: .7rem .9rem 1rem; }
+.gx-tile-title { font-family: var(--gx-script); font-weight: 400; font-size: 1.9rem; line-height: 1.02; color: var(--gx-title, var(--gx-accent-deep)); }
+.gx-tile-meta { font-size: 1rem; }
+.gx-tile-status { font-size: .98rem; color: var(--gx-accent-deep); font-weight: 700; }
+
+.gx-bookcard.is-ready { background: var(--gx-accent); border-color: var(--gx-accent); }
+.gx-bookcard.is-ready .gx-greeting, .gx-bookcard.is-ready .gx-muted { color: #FFF9F0; }
+.gx-bookcard.is-ready .gx-btn-primary { background: #FFF9F0; color: var(--gx-accent-deep); border-color: #FFF9F0; }
+
+/* wax seal on the envelope */
+.gx-seal {
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), transparent 40%), radial-gradient(circle, var(--gx-seal) 55%, color-mix(in srgb, var(--gx-seal) 70%, black) 100%);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--gx-seal) 85%, black), 0 6px 12px rgba(0,0,0,.35);
+  color: rgba(255, 228, 214, .8);
+}
+.gx-seal svg { width: 52%; height: 52%; }
+.gx-seal-loading svg { animation: none; }
+.gx-unfold.is-open { background: rgba(245, 238, 224, .94); }
+.gx-unfold { background: rgba(245, 238, 224, 0); }
+.gx-unfold-sheet .gx-link { color: var(--gx-accent-deep); }
+
+/* forms */
+.gx-field > span { font-weight: 700; font-size: 1.05rem; }
+.gx-input, .gx-textarea { background: #FFFDF8; border: 1.5px solid rgba(48,37,30,.3); border-radius: 6px; font-size: 1.1rem; }
+.gx-input:focus, .gx-textarea:focus { border-color: var(--gx-accent); outline: 2px solid var(--gx-accent-soft); background: #FFFDF8; }
+.gx-check input { accent-color: var(--gx-accent); }
+.gx-ok { color: var(--gx-accent-deep); }
+.gx-photo { border-radius: 4px; background: rgba(48,37,30,.08); }
+.gx-photo-add { border: 2px dashed var(--gx-accent-soft); border-radius: 6px; background: transparent; color: var(--gx-accent-deep); font-weight: 700; }
+.gx-switch { border-color: var(--gx-accent-deep); background: rgba(48, 37, 30, .1); }
+.gx-switch.is-on { background: var(--gx-accent); }
+.gx-switch-knob, .gx-switch.is-on .gx-switch-knob { background: #FFF9F0; }
+.gx-book-photos img { border-radius: 0; }
+.gx-book-title { font-family: var(--gx-script); font-weight: 400; font-size: 4.4rem; color: var(--gx-accent-deep); letter-spacing: 0; }
+.gx-book-page h3 { font-family: var(--gx-serif); font-size: 1.2rem; color: var(--gx-ink); }
+@media print { .gx-tile { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gx-tile { transform: none; } }
+
+
+/* Sealed cards: little envelopes — wider than tall, V flap, wax seal at the
+   point, a postmark, and the clue printed on the front. */
+.gx-tile-sealed {
+  align-self: center; aspect-ratio: 6 / 5; min-height: 0; padding: 0; border-radius: 4px;
+  background: var(--gx-envelope); overflow: hidden;
+  border: 1px solid rgba(48, 37, 30, .16);
+  box-shadow: 0 12px 22px -14px rgba(60, 40, 20, .65), inset 0 -18px 24px -22px rgba(90, 60, 30, .35);
+}
+.gx-tile-paper { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gx-tile-paper .gx-fold { fill: none; stroke: rgba(90, 60, 30, .22); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.gx-tile-paper .gx-flap { fill: var(--gx-envelope-light); stroke: rgba(90, 60, 30, .32); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.gx-tile-sealed .gx-tile-no { position: absolute; top: .5rem; left: .6rem; z-index: 2; font-size: .64rem; letter-spacing: .18em; }
+.gx-tile-postmark {
+  position: absolute; top: .4rem; right: .5rem; z-index: 2; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  border: 1.2px solid var(--gx-envelope-ink); display: grid; place-items: center; text-align: center;
+  font-size: .4rem; line-height: 1.15; letter-spacing: .06em; font-weight: 700; color: var(--gx-envelope-ink); transform: rotate(-12deg);
+}
+.gx-tile-sealed .gx-tile-seal { top: 55%; width: 2rem; height: 2rem; z-index: 3; }
+.gx-tile-sealed .gx-tile-clue {
+  position: absolute; left: .55rem; right: .55rem; bottom: .45rem; margin: 0; padding: 0; text-align: center;
+  font-size: .9rem; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+@media (min-width: 640px) {
+  .gx-tile-sealed .gx-tile-seal { width: 2.4rem; height: 2.4rem; }
+  .gx-tile-sealed .gx-tile-clue { font-size: 1.05rem; bottom: .65rem; }
+  .gx-tile-postmark { width: 2.3rem; height: 2.3rem; font-size: .48rem; }
+}
+
+.gx-pill { white-space: nowrap; letter-spacing: .14em; padding: .3rem .75rem; }
