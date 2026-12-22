@@ -47,8 +47,10 @@ export function AdventureView({ data, onReplay, joinHint = true }: Props) {
     <div className="gx-wrap">
       <div className="gx-topbar gx-no-print">
         {is_member ? (
-          <Link className="gx-link" to={`/gift/${c.id}`}>← Your collection</Link>
-        ) : <GiftBrand />}
+          <Link className="gx-link" to={`/gift/${c.id}`}>← Back to dashboard</Link>
+        ) : admin_preview ? <GiftBrand /> : (
+          <Link className="gx-link" to={`/gift?next=${encodeURIComponent(`/gift/${c.id}`)}`}>← Go to dashboard</Link>
+        )}
         {onReplay && (
           <button type="button" className="gx-link gx-iconlink" onClick={onReplay}>
             <RotateCcw size={16} aria-hidden="true" />Replay reveal
@@ -135,7 +137,7 @@ export function AdventureView({ data, onReplay, joinHint = true }: Props) {
         {is_member ? (
           <>
             <Link className="gx-btn gx-btn-primary" to={journalHref}><BookHeart size={18} aria-hidden="true" />Write your memories</Link>
-            <Link className="gx-btn gx-btn-ghost" to={`/gift/${c.id}`}><LayoutGrid size={18} aria-hidden="true" />Your collection</Link>
+            <Link className="gx-btn gx-btn-ghost" to={`/gift/${c.id}`}><LayoutGrid size={18} aria-hidden="true" />Back to dashboard</Link>
           </>
         ) : joinHint && !admin_preview ? (
           <div className="gx-card" style={{ textAlign: 'center', width: '100%' }}>
