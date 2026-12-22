@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router';
-import { Lock, BookHeart } from 'lucide-react';
+import { Lock, BookHeart, Compass, Check } from 'lucide-react';
 import { getGiftApi, type GiftApi } from './giftApi';
 import { GiftError, type CollectionTile, type CollectionView, type GiftTheme, type RevealResult } from './giftTypes';
-import { GiftBrand, GiftLoading, GiftMessage, GiftShell } from './GiftShell';
+import { CompassMark, GiftBrand, GiftLoading, GiftMessage, GiftShell } from './GiftShell';
 import { AdventureView } from './AdventureView';
-import { PostcardArt } from './PostcardArt';
+import { useArtUrl } from './useArtUrl';
 
 type Load<T> = { status: 'loading' } | { status: 'ok'; data: T } | { status: 'error'; error: GiftError } | { status: 'signin' };
 
@@ -49,27 +49,58 @@ export function MemberGate<T>({ state, theme, children }: { state: Load<T>; them
   return <>{children(state.data)}</>;
 }
 
-function Tile({ t, collectionId, theme }: { t: CollectionTile; collectionId: string; theme: GiftTheme }) {
+/** The couple's first saved photo for a finished adventure (private bucket → signed URL). */
+function usePersonalPhoto(collectionId: string, adventureId: string | null, enabled: boolean) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!enabled || !adventureId) { setUrl(null); return; }
+    let alive = true;
+    (async () => {
+      const api = await getGiftApi();
+      const path = (await api.getJournal(collectionId, adventureId))?.photo_uploads?.[0]?.path;
+      if (!path) return;
+      const urls = await api.photoUrls([path]);
+      if (alive) setUrl(urls[path] ?? null);
+    })().catch(() => { /* the card photo stays */ });
+    return () => { alive = false; };
+  }, [collectionId, adventureId, enabled]);
+  return url;
+}
+
+function Tile({ t, collectionId }: { t: CollectionTile; collectionId: string; theme: GiftTheme }) {
+  const completed = t.state === 'completed';
+  const artUrl = useArtUrl(t.state === 'sealed' ? null : t.art_path);
+  const personal = usePersonalPhoto(collectionId, t.id, completed);
+  const [broken, setBroken] = useState(false);
   if (t.state === 'sealed') {
+    // Locked: nothing about the adventure beyond the clue printed on its card.
     return (
       <div className="gx-tile gx-tile-sealed" aria-label={`Envelope ${t.number}, still sealed. Clue: ${t.envelope_clue}`}>
         <span className="gx-tile-no">No. {t.number}</span>
-        <span className="gx-tile-seal" aria-hidden="true" />
+        <span className="gx-tile-seal" aria-hidden="true"><CompassMark /></span>
         <span className="gx-tile-clue">{t.envelope_clue}</span>
       </div>
     );
   }
-  const status = t.state === 'completed'
+  const photo = personal ?? artUrl;
+  const status = completed
     ? `Memories saved${t.completed_on ? ` · ${new Date(t.completed_on + 'T12:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })}` : ''}`
     : t.has_draft ? 'Draft memories — continue' : 'Opened · add your memories';
   return (
     <Link className="gx-tile gx-tile-open" to={`/gift/${collectionId}/a/${t.id}`}>
-      {t.state === 'completed' && <span className="gx-tile-done-stamp">Done</span>}
-      <span className="gx-tile-no">No. {t.number}</span>
-      {t.art_path && <span className="gx-tile-art"><PostcardArt id={t.id!} theme={theme} artPath={t.art_path} size="sm" /></span>}
-      <span className="gx-tile-title">{t.title}</span>
-      <span className="gx-tile-meta">{t.area}</span>
-      <span className="gx-tile-status">{status}</span>
+      <span className="gx-tile-photo">
+        {photo && !broken
+          ? <img src={photo} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
+          : <span className="gx-tile-photo-empty" aria-hidden="true"><Compass size={30} strokeWidth={1.3} /></span>}
+        <span className="gx-tile-no gx-pill-on-photo">No. {t.number}</span>
+        {completed && <span className="gx-tile-done"><Check size={13} aria-hidden="true" />Done</span>}
+        {personal && <span className="gx-tile-yours">Your photo</span>}
+      </span>
+      <span className="gx-tile-body">
+        <span className="gx-tile-title">{t.title}</span>
+        <span className="gx-tile-meta">{t.area}</span>
+        <span className="gx-tile-status">{status}</span>
+      </span>
     </Link>
   );
 }
@@ -95,10 +126,10 @@ function SharingCard({ collectionId }: { collectionId: string }) {
     finally { setBusy(false); }
   }
   return (
-    <section className="gx-card" style={{ marginTop: '1rem' }} aria-label="Sharing for the memory book">
+    <section className="gx-card gx-sharecard" aria-label="Sharing for the memory book">
       <div className="gx-switch-row">
         <div>
-          <p style={{ margin: 0, fontWeight: 700 }}>Share your memories with Ariel for your book</p>
+          <p style={{ margin: 0, fontWeight: 600 }}>Share your memories with Ariel for your book</p>
           <p className="gx-muted gx-small" style={{ margin: '.25rem 0 0' }}>
             {on
               ? 'On. Ariel can read your journal entries and photos so she can help make your printed memory book.'
@@ -130,22 +161,25 @@ export function GiftCollectionScreen() {
         return (
           <GiftShell theme={c.theme} title={name}>
             <div className="gx-wrap gx-wrap-wide">
-              <div className="gx-topbar"><GiftBrand /><span className="gx-eyebrow">Christmas 2026</span></div>
+              <div className="gx-topbar"><GiftBrand /><span className="gx-pill">Christmas 2026</span></div>
               {params.get('welcome') && (
                 <p className="gx-banner" role="status">You’re in! Scan any card whenever the mood strikes — there’s no order and no deadline.</p>
               )}
-              <header style={{ textAlign: 'center' }}>
-                <p className="gx-eyebrow" style={{ margin: 0 }}>{place}</p>
-                <h1 className="gx-script" style={{ fontSize: 'clamp(3rem, 13vw, 4.4rem)', margin: '.2rem 0 .4rem' }}>{name}</h1>
-                <p className="gx-muted" style={{ maxWidth: '34rem', margin: '0 auto' }}>{c.description}</p>
+              <header className="gx-hero">
+                <p className="gx-eyebrow gx-eyebrow-dot" style={{ margin: 0 }}>{place}</p>
+                <h1 className="gx-display gx-hero-title">{name}</h1>
+                <p className="gx-muted gx-hero-sub">{c.description}</p>
               </header>
 
-              <section className="gx-card" style={{ marginTop: '1.4rem' }} aria-label="Progress">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '1rem', flexWrap: 'wrap' }}>
-                  <strong style={{ fontSize: '1.2rem' }}>{c.completed_count} of {c.total} adventures remembered</strong>
-                  <span className="gx-muted gx-small">{opened} opened · {c.total - opened} still sealed</span>
+              <section className="gx-card gx-progress-card" aria-label="Progress">
+                <div className="gx-progress-top">
+                  <p className="gx-bignum" aria-hidden="true"><b>{c.completed_count}</b><span> / {c.total}</span></p>
+                  <div>
+                    <strong>{c.completed_count} of {c.total} adventures remembered</strong>
+                    <p className="gx-muted gx-small" style={{ margin: '.15rem 0 0' }}>{opened} opened · {c.total - opened} still sealed</p>
+                  </div>
                 </div>
-                <div className="gx-progress" role="progressbar" aria-valuemin={0} aria-valuemax={c.total} aria-valuenow={c.completed_count} aria-label="Adventures completed" style={{ marginTop: '.6rem' }}>
+                <div className="gx-progress" role="progressbar" aria-valuemin={0} aria-valuemax={c.total} aria-valuenow={c.completed_count} aria-label="Adventures completed">
                   <span style={{ width: `${(c.completed_count / c.total) * 100}%` }} />
                 </div>
               </section>
@@ -154,15 +188,16 @@ export function GiftCollectionScreen() {
                 {c.tiles.map((t) => <Tile key={t.number} t={t} collectionId={c.id} theme={c.theme} />)}
               </div>
 
-              <section className="gx-card" style={{ marginTop: '1.6rem', textAlign: 'center' }}>
+              <section className={`gx-card gx-bookcard${c.book_unlocked ? ' is-ready' : ''}`}>
                 {c.book_unlocked ? (
                   <>
-                    <p className="gx-greeting" style={{ fontSize: '2.2rem', margin: 0 }}>Your memory book is ready</p>
-                    <Link className="gx-btn gx-btn-primary" style={{ marginTop: '.8rem' }} to={`/gift/${c.id}/book`}><BookHeart size={18} aria-hidden="true" />Open your memory book</Link>
+                    <h2 className="gx-display" style={{ fontSize: '1.5rem', margin: 0 }}>Your memory book is ready</h2>
+                    <p className="gx-muted" style={{ margin: '.3rem 0 0' }}>Twelve adventures, kept together.</p>
+                    <Link className="gx-btn gx-btn-primary" style={{ marginTop: '1rem' }} to={`/gift/${c.id}/book`}><BookHeart size={18} aria-hidden="true" />Open your memory book</Link>
                   </>
                 ) : (
                   <>
-                    <p style={{ margin: 0, fontWeight: 700 }}><Lock size={16} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 6 }} />Your memory book</p>
+                    <p style={{ margin: 0, fontWeight: 600 }}><Lock size={16} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 6 }} />Your memory book</p>
                     <p className="gx-muted" style={{ margin: '.3rem 0 0' }}>
                       It unlocks once all twelve adventures have memories saved — {c.total - c.completed_count} to go.
                     </p>
@@ -170,7 +205,7 @@ export function GiftCollectionScreen() {
                 )}
               </section>
               <SharingCard collectionId={c.id} />
-              <p className="gx-muted gx-small" style={{ textAlign: 'center', marginTop: '1.4rem' }}>Sealed envelopes open only by scanning their card.</p>
+              <p className="gx-muted gx-small" style={{ textAlign: 'center', marginTop: '1.6rem' }}>Sealed envelopes open only by scanning their card.</p>
             </div>
           </GiftShell>
         );

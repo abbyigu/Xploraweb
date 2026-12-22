@@ -135,7 +135,7 @@ function JournalForm({ adv, entry: initial, urls: initialUrls }: Loaded) {
       </div>
       <header style={{ textAlign: 'center', marginBottom: '1.2rem' }}>
         <p className="gx-eyebrow" style={{ margin: 0 }}>Memory journal · No. {a.number}</p>
-        <h1 className="gx-script" style={{ fontSize: 'clamp(2.5rem, 11vw, 3.4rem)', margin: '.2rem 0' }}>{a.title}</h1>
+        <h1 className="gx-display" style={{ fontSize: 'clamp(1.8rem, 7vw, 2.4rem)', margin: '.3rem 0' }}>{a.title}</h1>
         <p className="gx-muted" style={{ margin: 0, fontStyle: 'italic' }}>{a.memory_prompt}</p>
       </header>
 

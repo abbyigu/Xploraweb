@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { getGiftApi } from './giftApi';
 import { GiftError, type GiftCollectionRef } from './giftTypes';
-import { GiftLoading, GiftMessage, GiftShell } from './GiftShell';
+import { GiftBrand, GiftLoading, GiftMessage, GiftShell } from './GiftShell';
 import { GiftSignIn } from './GiftSignIn';
 
 const PENDING_INVITE = 'gx-pending-invite';
@@ -45,7 +45,8 @@ export function GiftJoinScreen() {
       {state === 'checking' || state === 'joining' ? <GiftLoading label="Opening your collection…" /> :
        state === 'signin' ? (
         <div className="gx-wrap" style={{ paddingTop: '8vh' }}>
-          <p className="gx-greeting" style={{ fontSize: 'clamp(2.4rem, 10vw, 3.2rem)', textAlign: 'center', margin: 0 }}>Dear explorers,</p>
+          <GiftBrand />
+          <h1 className="gx-display" style={{ fontSize: 'clamp(2rem, 8vw, 2.7rem)', textAlign: 'center', margin: '1.4rem 0 0' }}>Dear explorers,</h1>
           <p style={{ textAlign: 'center', fontSize: '1.2rem', margin: '.4rem auto 1.4rem', maxWidth: '30rem' }}>
             Take a little time for each other. Open each adventure whenever the mood strikes.
           </p>
@@ -101,7 +102,7 @@ export function GiftHomeScreen() {
       {state === 'loading' ? <GiftLoading /> :
        state === 'signin' ? (
         <div className="gx-wrap" style={{ paddingTop: '8vh' }}>
-          <p className="gx-greeting" style={{ fontSize: '2.8rem', textAlign: 'center', margin: '0 0 1rem' }}>Your collection</p>
+          <h1 className="gx-display" style={{ fontSize: '2.1rem', textAlign: 'center', margin: '0 0 1rem' }}>Your collection</h1>
           <GiftSignIn onSignedIn={load} intro="Sign in with the account you used when you opened your invitation." />
         </div>
       ) : state === 'none' ? (
@@ -110,7 +111,7 @@ export function GiftHomeScreen() {
         </GiftMessage>
       ) : (
         <div className="gx-wrap" style={{ paddingTop: '10vh', textAlign: 'center' }}>
-          <p className="gx-greeting" style={{ fontSize: '2.8rem', margin: 0 }}>Your collections</p>
+          <h1 className="gx-display" style={{ fontSize: '2.1rem', margin: 0 }}>Your collections</h1>
           <div className="gx-actions" style={{ flexDirection: 'column', alignItems: 'center' }}>
             {state.map((c) => <Link key={c.id} className="gx-btn gx-btn-primary" to={`/gift/${c.id}`}>{c.title}</Link>)}
           </div>
