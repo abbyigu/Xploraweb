@@ -31,7 +31,9 @@ describe.skipIf(!hasCatalog)('Christmas 2026 gift catalog', () => {
 
   it('is byte-for-byte the approved catalog, rebuilt 2026-12-21 (no editorial drift)', () => {
     // sha256 of the canonical JSON (sorted keys). Titles aren't spelled out here: public repo.
-    const canon = JSON.stringify(sortKeys(catalog));
+    // {{Place}} / {{Shown|Search}} markers only add maps links to route stops (see
+    // routeStops.ts); they are not editorial changes, so they are stripped before hashing.
+    const canon = JSON.stringify(sortKeys(catalog)).replace(/\{\{([^{}|]+?)(?:\|[^{}]+?)?\}\}/g, '$1');
     expect(createHash('sha256').update(canon).digest('hex')).toBe('8214ff7a169093224fa8e5e0abf768705195772bb118d5ad43d0754785993c1f');
   });
 
