@@ -401,7 +401,7 @@
 }
 .gx-tile-sealed .gx-tile-no { color: var(--gx-pc-ink-soft); }
 .gx-tile-sealed .gx-tile-seal {
-  position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%);
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0;
   width: 2.7rem; height: 2.7rem; border-radius: 50%; display: grid; place-items: center;
   background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.18), transparent 42%), var(--gx-seal);
   box-shadow: 0 0 0 2px #0B2227, 0 0 0 3.5px rgba(17,159,179,.85), 0 5px 9px rgba(0,0,0,.3);
