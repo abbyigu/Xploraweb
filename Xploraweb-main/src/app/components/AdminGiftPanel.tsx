@@ -117,6 +117,9 @@ export function AdminGiftPanel() {
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-semibold">{detail.collection.title}</h3>
+            <a href={`/gift/${detail.collection.id}/book?as=admin`} target="_blank" rel="noopener noreferrer" className="px-3 py-2 rounded-lg border text-sm flex items-center gap-2 hover:bg-muted">
+              Open the book designer
+            </a>
             <button onClick={downloadText} className="px-3 py-2 rounded-lg border text-sm flex items-center gap-2 hover:bg-muted">
               <Download className="w-3.5 h-3.5" /> Download the text
             </button>

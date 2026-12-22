@@ -132,8 +132,21 @@ export function demoCompleteAll(collectionId: string) {
     revealed.add(a.id);
     const key = k(collectionId, a.id);
     if (!journals.get(key)?.completed) {
-      journals.set(key, { collection_id: collectionId, adventure_id: a.id, completed_on: '2027-06-01', favorite_memory: 'A sample memory for the preview.', favorite_discovery: 'A sample discovery.', notes: '', completed: true, photo_uploads: [] });
+      // Sample photos (the card art) in a mix of counts, so the book layouts can be tried.
+      const counts = [1, 2, 3, 4, 0, 5, 1, 2, 6, 3, 9, 2];
+      const n = counts[(a.number - 1) % counts.length];
+      const arts = Object.values(artByName);
+      const photo_uploads = Array.from({ length: arts.length ? n : 0 }, (_, i) => {
+        const path = `${collectionId}/${a.id}/demo-${i}.jpg`;
+        blobs.set(path, arts[(a.number * 3 + i * 5) % arts.length]);
+        return { path, added_at: '2027-06-01T12:00:00Z' };
+      });
+      const long = a.number === 3 ? ' We wandered with no plan and ended up somewhere lovely.'.repeat(14) : '';
+      journals.set(key, { collection_id: collectionId, adventure_id: a.id, completed_on: `2027-0${1 + ((a.number - 1) % 9)}-${String(10 + a.number).padStart(2, '0')}`, favorite_memory: 'A sample memory for the preview. We laughed the whole way home.' + long, favorite_discovery: 'A sample discovery: a tiny shop we would never have found alone.', notes: a.number % 4 === 0 ? 'Next time: go earlier in the day.' : '', completed: true, photo_uploads });
     }
   }
   persist();
 }
+
+// Handy in the browser console while previewing: __gxDemoCompleteAll('demo-art-of-us')
+(globalThis as unknown as Record<string, unknown>).__gxDemoCompleteAll = demoCompleteAll;
