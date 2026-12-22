@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GiftAdventure } from './giftTypes';
-import { GiftBrand } from './GiftShell';
+import { SealMark, GiftBrand } from './GiftShell';
 import cardStamp from './assets/card-stamp.webp';
 import type { GiftTheme } from './giftTypes';
 
@@ -9,15 +9,6 @@ const REDUCED_MS = 1100;
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
-
-function Sprig() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
-      <path d="M12 21V8" /><path d="M12 13c-3 0-5-2-5-5 3 0 5 2 5 5Z" /><path d="M12 11c3 0 5-2 5-5-3 0-5 2-5 5Z" />
-      <path d="M12 8c0-2 1-4 3-5" />
-    </svg>
-  );
 }
 
 interface Props {
@@ -84,7 +75,7 @@ export function Envelope({ adventure, theme, onOpenStart, onDone }: Props) {
           aria-label="Break the seal and open your letter"
           tabIndex={-1}
         >
-          <Sprig />
+          <SealMark />
         </button>
       </div>
 

@@ -21,7 +21,7 @@ export function GiftBookScreen() {
     return (
       <GiftShell>
         <div className="gx-wrap" style={{ paddingTop: '18vh', textAlign: 'center' }}>
-          <p className="gx-greeting" style={{ fontSize: '2.6rem', margin: 0 }}>Not quite yet</p>
+          <h1 className="gx-greeting" style={{ fontSize: '2.6rem', margin: 0, fontWeight: 400 }}>Not quite yet</h1>
           <p className="gx-muted">Your memory book unlocks once all twelve adventures have memories saved.</p>
           <Link className="gx-btn gx-btn-primary" to={`/gift/${collectionId}`}>Back to your collection</Link>
         </div>
@@ -61,7 +61,7 @@ function Book({ book, urls }: { book: BookView; urls: Record<string, string> }) 
 
         <section className="gx-book-page gx-book-cover">
           <p className="gx-eyebrow">Christmas 2026 · {place}</p>
-          <h1 className="gx-script" style={{ fontSize: '4.4rem', margin: '.4rem 0' }}>{name}</h1>
+          <h1 className="gx-script gx-book-title">{name}</h1>
           <p className="gx-greeting" style={{ fontSize: '2rem' }}>Postcards to future memories</p>
           <hr className="gx-divider" />
           <ol style={{ listStyle: 'none', padding: 0, columns: 2, textAlign: 'left', maxWidth: '30rem', margin: '1.5rem auto 0' }}>
