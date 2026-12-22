@@ -16,6 +16,7 @@ import {
   DEFAULT_CROP, MIN_PAGES, PRESETS, sanitizeSpec, spineWidth, type BookDesign, type Crop, type LayoutId, type PrintSpec, type SpreadEdit,
 } from './spec';
 import { canvasMeasure } from './text';
+import { getBlob } from './blob';
 import './book.css';
 
 // ------------------------------------------------------------------ model --
@@ -59,9 +60,11 @@ const level = (dpi: number, spec: PrintSpec) => (dpi >= 200 ? 'ok' : dpi >= spec
 interface Props {
   collectionId: string; book: BookView; design: BookDesign; urls: Record<string, string>;
   dims: Record<string, { w: number; h: number }>; readOnly: boolean; canSave: boolean; theme: BookView['theme'];
+  /** Practice page only: sandboxed pages can't download files, so exports are built and reported instead. */
+  practice?: boolean;
 }
 
-export function BookBuilder({ collectionId, book, design: initial, urls, dims, readOnly, canSave, theme }: Props) {
+export function BookBuilder({ collectionId, book, design: initial, urls, dims, readOnly, canSave, theme, practice }: Props) {
   const [design, setDesign] = useState<BookDesign>(initial);
   const [fontsReady, setFontsReady] = useState(false);
   const [view, setView] = useState<'double' | 'single'>('double');
@@ -73,6 +76,7 @@ export function BookBuilder({ collectionId, book, design: initial, urls, dims, r
   const [saveMsg, setSaveMsg] = useState('');
   const [exporting, setExporting] = useState<string | null>(null);
   const [exportErr, setExportErr] = useState('');
+  const [exportOk, setExportOk] = useState<Array<{ msg: string; name: string; blob: Blob }>>([]);
   const [ack, setAck] = useState(false);
   const first = useRef(true);
 
@@ -143,7 +147,7 @@ export function BookBuilder({ collectionId, book, design: initial, urls, dims, r
   // ---- export ----
   async function runExport(which: 'interior' | 'cover' | 'both') {
     if (!built) return;
-    setExportErr(''); setExporting('Preparing…');
+    setExportErr(''); setExportOk([]); setExporting('Preparing…');
     try {
       const api = await getGiftApi();
       const [{ exportPdf }] = await Promise.all([import('./exportPdf')]);
@@ -155,7 +159,7 @@ export function BookBuilder({ collectionId, book, design: initial, urls, dims, r
       const signed = await api.photoUrls(paths);
       const loadPhoto = async (p: BookPhoto) => {
         const tryUrls = [p.original && signed[p.original], signed[p.id], urls[p.id]].filter(Boolean) as string[];
-        for (const u of tryUrls) { try { const r = await fetch(u); if (r.ok) return { blob: await r.blob() }; } catch { /* try the next */ } }
+        for (const u of tryUrls) { try { return { blob: await getBlob(u) }; } catch { /* try the next */ } }
         throw new Error('A photo could not be downloaded. Please check your connection and try again.');
       };
       const slug = model.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'memory-book';
@@ -163,6 +167,11 @@ export function BookBuilder({ collectionId, book, design: initial, urls, dims, r
         const pagesToDraw = t === 'cover' ? [built.cover] : built.pages;
         const bytes = await exportPdf({ pages: pagesToDraw, spec, photos, loadPhoto, onProgress: (d, n) => setExporting(`${t === 'cover' ? 'Cover' : 'Interior'}: page ${d} of ${n}…`) });
         const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
+        if (practice) {
+          const name = `${slug}-${t}-${spec.trimW}x${spec.trimH}in${t === 'interior' ? `-${spec.pages}pp` : ''}.pdf`;
+          setExportOk((o) => [...o, { msg: `${t === 'cover' ? 'Cover' : 'Interior'} PDF built: ${pagesToDraw.length} page${pagesToDraw.length > 1 ? 's' : ''}, ${(blob.size / 1048576).toFixed(1)} MB.`, name, blob }]);
+          continue;
+        }
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `${slug}-${t}-${spec.trimW}x${spec.trimH}in${t === 'interior' ? `-${spec.pages}pp` : ''}.pdf`;
@@ -197,7 +206,9 @@ export function BookBuilder({ collectionId, book, design: initial, urls, dims, r
   return (
     <div className={`gx gx-${theme} bk`}>
       <header className="bk-top">
-        <Link className="gx-link" to={readOnly ? '/gift' : `/gift/${collectionId}`}><ArrowLeft size={16} aria-hidden="true" /> {readOnly ? 'Back' : 'Collection'}</Link>
+        {practice
+          ? <span className="bk-practice">Practice version · sample photos and text</span>
+          : <Link className="gx-link" to={readOnly ? '/gift' : `/gift/${collectionId}`}><ArrowLeft size={16} aria-hidden="true" /> {readOnly ? 'Back' : 'Collection'}</Link>}
         <div className="bk-title">
           <strong>{model.title}</strong><span>Memory book · {spec.trimW} × {spec.trimH} in · {spec.pages} pages</span>
         </div>
@@ -303,6 +314,17 @@ export function BookBuilder({ collectionId, book, design: initial, urls, dims, r
                 {blocked && <p className="bk-bad">Fix the text above first. Exporting is paused so nothing is cut off in print.</p>}
                 {exporting && <p className="bk-meh" role="status">{exporting}</p>}
                 {exportErr && <p className="bk-bad" role="alert">{exportErr}</p>}
+                {exportOk.map((m, i) => (
+                  <p key={i} className="bk-ok" role="status">✓ {m.msg}{' '}
+                    <button type="button" className="gx-link" onClick={async () => {
+                      try {
+                        const d = await (window as unknown as { claude?: { use?: (n: string) => Promise<{ save: (r: { filename: string; data: Blob }) => Promise<unknown> } | null> } }).claude?.use?.('downloads');
+                        if (!d) { setExportErr('Saving files isn’t available in this view.'); return; }
+                        await d.save({ filename: m.name, data: m.blob });
+                      } catch { /* the viewer said no, or saving isn't available */ }
+                    }}>Save this PDF</button>
+                  </p>
+                ))}
                 <ul className="bk-small bk-list">
                   <li>The interior is one PDF with a page per sheet, {spec.pages} pages, {spec.bleed} in bleed on every side. The cover is a separate flat PDF: back + spine ({spineWidth(spec).toFixed(3)} in) + front{spec.coverWrap ? ' + case wrap' : ''}.</li>
                   <li>Fonts are embedded. Colours are RGB (no crop marks or ICC profile). Most photo-book printers convert RGB themselves, but check yours.</li>

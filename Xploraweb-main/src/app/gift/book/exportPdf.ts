@@ -14,6 +14,7 @@ import frauncesItalic from '@fontsource/fraunces/files/fraunces-latin-400-italic
 import inter400 from '@fontsource/inter/files/inter-latin-400-normal.woff?url';
 import inter600 from '@fontsource/inter/files/inter-latin-600-normal.woff?url';
 import logoUrl from '../assets/goxplora-logo.png';
+import { getBytes } from './blob';
 
 const FONT_FILES: Record<FontKey, string> = { display: fraunces600, displayItalic: frauncesItalic, body: inter400, bodyBold: inter600 };
 
@@ -23,11 +24,7 @@ export type PhotoLoader = (photo: BookPhoto) => Promise<PhotoSource>;
 
 const hex = (h: string) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255] as const;
 
-async function bytes(url: string) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`Could not load ${url}`);
-  return new Uint8Array(await r.arrayBuffer());
-}
+const bytes = getBytes;
 
 export interface ExportOptions {
   pages: Page[]; spec: PrintSpec; photos: Map<string, BookPhoto>; loadPhoto: PhotoLoader;

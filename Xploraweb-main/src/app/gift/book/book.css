@@ -77,3 +77,4 @@
 .bk-export { display: flex; gap: .5rem; flex-wrap: wrap; margin: .8rem 0; }
 .bk-list { padding-left: 1.1rem; }
 @media (max-width: 40rem) { .bk-nav { width: 2rem; height: 2rem; } .bk-thumb { width: 5.6rem; } }
+.bk-practice { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gx-accent-deep); font-weight: 700; }
