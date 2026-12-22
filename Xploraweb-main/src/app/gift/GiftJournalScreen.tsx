@@ -73,10 +73,10 @@ function JournalForm({ adv, entry: initial, urls: initialUrls }: Loaded) {
     setUploading(list.length);
     for (const f of list) {
       try {
-        const blob = await preparePhoto(f);
-        const ref = await api.uploadPhoto(cid, a.id, blob);
+        const prepared = await preparePhoto(f);
+        const ref = await api.uploadPhoto(cid, a.id, prepared);
         added.push(ref);
-        setUrls((u) => ({ ...u, [ref.path]: URL.createObjectURL(blob) }));
+        setUrls((u) => ({ ...u, [ref.path]: URL.createObjectURL(prepared.blob) }));
       } catch (err) {
         failures.push(`${f.name}: ${err instanceof Error ? err.message : 'upload failed'}`);
       } finally {
@@ -100,7 +100,7 @@ function JournalForm({ adv, entry: initial, urls: initialUrls }: Loaded) {
     try {
       await persist(next);
       setEntry(next);
-      (await getGiftApi()).removePhoto(p.path).catch(() => { /* orphan file is harmless and private */ });
+      (await getGiftApi()).removePhoto(p.path, p.original_path ?? '').catch(() => { /* orphan file is harmless and private */ });
     } catch {
       setMsg({ kind: 'error', text: 'Couldn’t remove that photo. Please try again.' });
     }

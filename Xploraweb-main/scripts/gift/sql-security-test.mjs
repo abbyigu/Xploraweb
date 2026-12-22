@@ -43,6 +43,8 @@ for (const f of [DIR + '001_gift_schema.sql', SEED, SEED, DIR + '001_gift_schema
 // 005: opt-in sharing with the memory-book keeper (run twice → idempotent).
 for (const f of [DIR + '005_gift_share.sql', DIR + '005_gift_share.sql']) await db.exec(readFileSync(f, 'utf-8'));
 
+for (const f of [DIR + '006_gift_book_design.sql', DIR + '006_gift_book_design.sql']) await db.exec(readFileSync(f, 'utf-8'));
+
 let pass = 0, fail = 0;
 const ok = (cond, msg) => { cond ? pass++ : fail++; console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}`); };
 async function as(user, sql, params = []) {
@@ -176,6 +178,29 @@ ok((await as(SIS, 'select gift_set_sharing($1, false) s', [M.id])).rows?.[0].s =
 ok((await as(ADMIN, 'select gift_admin_shared_collection($1)', [M.id])).error?.includes('not_shared'), 'admin loses access immediately after switch-off');
 r = await as(ADMIN, `select name from storage.objects where bucket_id='gift-photos'`);
 ok(r.rows?.length === 0, 'admin loses photo access after switch-off');
+
+// memory-book designer (006)
+const DES = JSON.stringify({ v: 1, title: 'Our book' });
+ok((await as(SIS, 'select gift_get_book_design($1) j', [M.id])).rows?.[0].j === null, 'no saved design yet → null');
+ok(!!(await as(STR, 'select gift_get_book_design($1)', [M.id])).error, 'stranger cannot read a design');
+ok(!!(await as(AUNT, 'select gift_save_book_design($1, $2::jsonb)', [M.id, DES])).error, 'another couple cannot save a design');
+ok(!!(await as(null, 'select gift_save_book_design($1, $2::jsonb)', [M.id, DES])).error, 'anon cannot save a design');
+ok(!!(await as(ADMIN, 'select gift_save_book_design($1, $2::jsonb)', [M.id, DES])).error, 'admin cannot save a design (read-only)');
+ok(!!(await as(SIS, 'select gift_save_book_design($1, $2::jsonb)', [M.id, '[]'])).error, 'a design must be an object with a version');
+ok(!!(await as(SIS, 'select gift_save_book_design($1, $2::jsonb)', [M.id, JSON.stringify({ v: 1, pad: 'x'.repeat(270000) })])).error, 'an oversized design is refused');
+ok(!(await as(SIS, 'select gift_save_book_design($1, $2::jsonb)', [M.id, DES])).error, 'member saves a design');
+ok((await as(GF, 'select gift_get_book_design($1) j', [M.id])).rows?.[0].j.design.title === 'Our book', 'partner reads the same design');
+ok(!!(await as(ADMIN, 'select gift_get_book_design($1)', [M.id])).error, 'admin cannot read the design while sharing is off');
+ok(!!(await as(SIS, 'select * from gift_book_designs')).error, 'no direct table access to designs');
+await as(SIS, 'select gift_set_sharing($1, true)', [M.id]);
+ok((await as(ADMIN, 'select gift_get_book_design($1) j', [M.id])).rows?.[0].j.design.title === 'Our book', 'admin reads the design while shared');
+await as(SIS, 'select gift_set_sharing($1, false)', [M.id]);
+ok(!!(await as(ADMIN, 'select gift_get_book_design($1)', [M.id])).error, 'admin loses the design when sharing is switched off');
+r = await as(AUNT, 'select gift_get_book_design($1)', [T.id]);
+ok(r.error?.includes('book_locked'), 'the design is locked until all 12 adventures are remembered');
+r = await as(AUNT, 'select gift_save_book_design($1, $2::jsonb)', [T.id, DES]);
+ok(r.error?.includes('book_locked'), 'a design cannot be saved before the book unlocks');
+ok((await db.query(`select file_size_limit from storage.buckets where id='gift-photos'`)).rows[0].file_size_limit == 31457280, 'photo bucket allows 30 MB originals');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

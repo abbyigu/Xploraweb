@@ -10,6 +10,8 @@ drop policy if exists gift_photos_member_select on storage.objects;
 drop policy if exists gift_photos_member_insert on storage.objects;
 drop policy if exists gift_photos_member_update on storage.objects;
 drop policy if exists gift_photos_member_delete on storage.objects;
+drop table if exists public.gift_book_designs;
+drop function if exists public.gift_book_unlocked(uuid), public.gift_get_book_design(uuid), public.gift_save_book_design(uuid, jsonb);
 drop table if exists public.gift_journal, public.gift_progress, public.gift_members,
   public.gift_card_tokens, public.gift_collections cascade;
 drop function if exists public.gift_get_sharing(uuid), public.gift_set_sharing(uuid, boolean),

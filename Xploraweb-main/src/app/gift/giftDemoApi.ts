@@ -52,6 +52,7 @@ function persist() {
 }
 
 const sharing = new Set<string>();
+const designs = new Map<string, { design: unknown; at: string }>();
 const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 function find(id: string) {
   const hit = all.find((x) => x.adv.id === id.toUpperCase());
@@ -106,13 +107,16 @@ export const demoApi: GiftApi = {
   },
   async getJournal(c, a) { await wait(150); return journals.get(k(c, a)) ?? null; },
   async saveJournal(e) { await wait(300); journals.set(k(e.collection_id, e.adventure_id), { ...e }); persist(); },
-  async uploadPhoto(c, a, file) {
+  async uploadPhoto(c, a, p) {
     await wait(400);
     const path = `${c}/${a}/${crypto.randomUUID()}.jpg`;
-    blobs.set(path, URL.createObjectURL(file));
-    return { path, added_at: new Date().toISOString() };
+    blobs.set(path, URL.createObjectURL(p.blob));
+    return { path, added_at: new Date().toISOString(), w: p.w, h: p.h };
   },
-  async removePhoto(path) { blobs.delete(path); },
+  async removePhoto(...paths) { paths.forEach((p) => blobs.delete(p)); },
+  async getBookDesign(c) { const d = designs.get(c); return d ? { design: d.design, updated_at: d.at } : null; },
+  async saveBookDesign(c, design) { await wait(150); const at = new Date().toISOString(); designs.set(c, { design, at }); return at; },
+  async adminBook() { throw new GiftError('not_admin'); },
   async photoUrls(paths) { return Object.fromEntries(paths.filter((p) => blobs.has(p)).map((p) => [p, blobs.get(p)!])); },
   async getSharing(c) { await wait(120); return sharing.has(c); },
   async setSharing(c, share) { await wait(250); if (share) sharing.add(c); else sharing.delete(c); return share; },
