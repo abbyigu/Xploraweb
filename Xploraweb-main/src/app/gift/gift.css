@@ -673,3 +673,8 @@
 }
 
 .gx-pill { white-space: nowrap; letter-spacing: .14em; padding: .3rem .75rem; }
+
+/* route stops that name a destination link to a maps search */
+.gx-place-link { display: inline; font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; white-space: normal; }
+.gx-place-link svg { display: inline-block; vertical-align: -1px; margin-left: .15em; opacity: .75; }
+.gx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

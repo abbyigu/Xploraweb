@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { Clock, Wallet, CalendarHeart, TrainFront, RotateCcw, BookHeart, LayoutGrid, ExternalLink } from 'lucide-react';
+import { mapsUrl, splitStop } from './routeStops';
+import { Clock, Wallet, CalendarHeart, TrainFront, RotateCcw, BookHeart, LayoutGrid, ExternalLink, MapPin } from 'lucide-react';
 import type { RevealResult } from './giftTypes';
 import { PostcardArt } from './PostcardArt';
 import { GiftBrand } from './GiftShell';
@@ -81,7 +82,13 @@ export function AdventureView({ data, onReplay, joinHint = true }: Props) {
           <h2 id="gx-route" className="gx-h2">Your route</h2>
           <p className="gx-muted gx-small" style={{ marginTop: '-.3rem' }}>A suggested order — wander, swap or skip as you like.</p>
           <ol className="gx-route">
-            {a.route.map((stop, i) => <li key={i}>{stop}</li>)}
+            {a.route.map((stop, i) => (
+              <li key={i}>
+                {splitStop(stop).map((part, j) => part.query
+                  ? <a key={j} className="gx-link gx-place-link" href={mapsUrl(part.query, a.area)} target="_blank" rel="noopener noreferrer" title="Open in Maps">{part.text}<MapPin size={13} aria-hidden="true" /><span className="gx-sr"> (opens in Maps)</span></a>
+                  : part.text)}
+              </li>
+            ))}
           </ol>
         </section>
 

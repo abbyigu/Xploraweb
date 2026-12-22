@@ -60,8 +60,16 @@ export interface CollectionView extends GiftCollectionRef {
 }
 
 export interface PhotoRef {
+  /** Web-size copy (≤2000px) shown in the app. */
   path: string;
   added_at: string;
+  /** Pixel size of the web-size copy. Older photos don't have it (measured on load). */
+  w?: number;
+  h?: number;
+  /** Full-resolution original kept for the printed book (newer photos only). */
+  original_path?: string;
+  ow?: number;
+  oh?: number;
 }
 
 export interface JournalEntry {
@@ -94,7 +102,8 @@ export interface BookView extends GiftCollectionRef {
 /** Error codes raised by the gift_* database functions (see supabase/gift/001_gift_schema.sql). */
 export type GiftErrorCode =
   | 'invalid_token' | 'not_signed_in' | 'invalid_invite' | 'collection_full'
-  | 'not_member' | 'not_revealed' | 'book_locked' | 'not_admin' | 'network';
+  | 'not_member' | 'not_revealed' | 'book_locked' | 'not_admin'
+  | 'not_shared' | 'invalid_design' | 'design_too_large' | 'network';
 
 export class GiftError extends Error {
   constructor(public code: GiftErrorCode, message?: string) {
