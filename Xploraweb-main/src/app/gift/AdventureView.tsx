@@ -73,6 +73,8 @@ export function AdventureView({ data, onReplay, joinHint = true }: Props) {
           <p className="gx-muted gx-small" style={{ margin: '.15rem 0 0' }}>No. {a.number} · {a.category}</p>
         </header>
 
+        {a.reveal_text && <p className="gx-reveal">{a.reveal_text}</p>}
+
         <dl className="gx-facts">
           <div className="gx-fact"><dt><Clock size={13} aria-hidden="true" /> Duration</dt><dd>{a.duration_estimate}</dd></div>
           <div className="gx-fact"><dt><Wallet size={13} aria-hidden="true" /> For two, est.</dt><dd>{a.budget_cad_for_two_estimate} CAD</dd></div>

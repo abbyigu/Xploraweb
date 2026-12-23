@@ -10,6 +10,7 @@ drop policy if exists gift_photos_member_select on storage.objects;
 drop policy if exists gift_photos_member_insert on storage.objects;
 drop policy if exists gift_photos_member_update on storage.objects;
 drop policy if exists gift_photos_member_delete on storage.objects;
+-- 007 (third collection) needs no separate rollback: it only widens two checks and adds a column on gift_adventures, dropped below.
 drop table if exists public.gift_book_designs;
 drop function if exists public.gift_book_unlocked(uuid), public.gift_get_book_design(uuid), public.gift_save_book_design(uuid, jsonb);
 drop table if exists public.gift_journal, public.gift_progress, public.gift_members,

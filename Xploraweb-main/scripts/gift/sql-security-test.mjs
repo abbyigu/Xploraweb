@@ -2,6 +2,7 @@
 // against an in-process Postgres with Supabase-like auth/storage stubs.
 //   npm run test:gift-sql
 import { PGlite } from '@electric-sql/pglite';
+import { existsSync } from 'fs';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -31,19 +32,25 @@ await db.exec(`
     ('22222222-2222-2222-2222-222222222222','gf@x'),
     ('33333333-3333-3333-3333-333333333333','aunt@x'),
     ('44444444-4444-4444-4444-444444444444','stranger@x'),
+    ('55555555-5555-5555-5555-555555555555','mom@x'),
+    ('66666666-6666-6666-6666-666666666666','dad@x'),
     ('99999999-9999-9999-9999-999999999999','ariel@x');
   insert into public.profiles values ('99999999-9999-9999-9999-999999999999', true);
 `);
 
 const SEED = join(ROOT, 'gift-data/private/002_gift_seed.sql');
-for (const f of [DIR + '001_gift_schema.sql', SEED, SEED, DIR + '001_gift_schema.sql']) {
-  await db.exec(readFileSync(f, 'utf-8'));   // twice each → idempotency check
+const hasThird = existsSync(join(ROOT, 'gift-data/private/GoXplora_Good_Life.json'));
+// Production order: 001, 007 (widens the id/theme checks, adds reveal_text), then the seed.
+// Every file runs twice → idempotency check. (001 is not re-run after 007: it would restore the old payload function.)
+for (const f of [DIR + '001_gift_schema.sql', DIR + '001_gift_schema.sql', DIR + '007_gift_third_collection.sql', DIR + '007_gift_third_collection.sql', SEED, SEED]) {
+  await db.exec(readFileSync(f, 'utf-8'));
 }
 
 // 005: opt-in sharing with the memory-book keeper (run twice → idempotent).
 for (const f of [DIR + '005_gift_share.sql', DIR + '005_gift_share.sql']) await db.exec(readFileSync(f, 'utf-8'));
 
 for (const f of [DIR + '006_gift_book_design.sql', DIR + '006_gift_book_design.sql']) await db.exec(readFileSync(f, 'utf-8'));
+
 
 let pass = 0, fail = 0;
 const ok = (cond, msg) => { cond ? pass++ : fail++; console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}`); };
@@ -58,7 +65,8 @@ const SIS = '11111111-1111-1111-1111-111111111111', GF = '22222222-2222-2222-222
       ADMIN = '99999999-9999-9999-9999-999999999999';
 
 const counts = (await db.query(`select (select count(*) from gift_adventures) a, (select count(*) from gift_collections) c, (select count(*) from gift_card_tokens) t`)).rows[0];
-ok(counts.a == 24 && counts.c == 2 && counts.t == 24, `seed idempotent: ${JSON.stringify(counts)}`);
+const WANT = hasThird ? 36 : 24, WANTC = hasThird ? 3 : 2;
+ok(counts.a == WANT && counts.c == WANTC && counts.t == WANT, `seed idempotent: ${JSON.stringify(counts)}`);
 
 const tok = Object.fromEntries((await db.query(`select adventure_id, token from gift_card_tokens`)).rows.map(r => [r.adventure_id, r.token]));
 const cols = Object.fromEntries((await db.query(`select collection_key, id, invite_code from gift_collections`)).rows.map(r => [r.collection_key, r]));
@@ -201,6 +209,39 @@ ok(r.error?.includes('book_locked'), 'the design is locked until all 12 adventur
 r = await as(AUNT, 'select gift_save_book_design($1, $2::jsonb)', [T.id, DES]);
 ok(r.error?.includes('book_locked'), 'a design cannot be saved before the book unlocks');
 ok((await db.query(`select file_size_limit from storage.buckets where id='gift-photos'`)).rows[0].file_size_limit == 31457280, 'photo bucket allows 30 MB originals');
+
+// third collection (only when the private file is present)
+if (hasThird) {
+  const MOM = '55555555-5555-5555-5555-555555555555', DAD = '66666666-6666-6666-6666-666666666666';
+  const G = cols['the-good-life'];
+  ok(!!G, 'third collection is seeded with the teal theme: ' + (await db.query(`select theme from gift_collections where collection_key='the-good-life'`)).rows[0]?.theme);
+  ok((await db.query(`select count(*) n from gift_card_tokens where adventure_id like 'G%'`)).rows[0].n == 12, '12 tokens for the third collection');
+  ok(!!(await db.query(`insert into gift_adventures (id, number, title, area, category, envelope_clue, best_season, duration_estimate, budget_cad_for_two_estimate, transport, route, couple_challenge, memory_prompt, check_before_leaving) values ('X01',1,'t','a','c','e','s','d','b','t','[]','c','m','k')`).catch(() => null)) === false, 'unknown card ID prefix is still rejected');
+  ok(!(await as(MOM, 'select gift_join($1)', [G.invite_code])).error, 'mom joins');
+  ok(!(await as(DAD, 'select gift_join($1)', [G.invite_code])).error, 'dad joins');
+  ok(!!(await as(SIS, 'select gift_join($1)', [G.invite_code])).error, 'a third person cannot join the parents’ collection');
+  ok(!!(await as(MOM, 'select gift_collection($1)', [M.id])).error, 'mom cannot see Art of Us');
+  ok(!!(await as(SIS, 'select gift_collection($1)', [G.id])).error, 'sister cannot see the parents’ collection');
+  ok(!!(await as(STR, 'select gift_collection($1)', [G.id])).error, 'stranger cannot see the parents’ collection');
+  r = await as(MOM, 'select gift_collection($1) j', [G.id]);
+  const gt = r.rows?.[0].j.tiles ?? [];
+  ok(gt.length === 12 && gt.every(t => t.state === 'sealed' ? Object.keys(t).sort().join() === 'envelope_clue,number,state' : true), 'parents see 12 tiles; sealed ones expose only number + clue');
+  ok(!!(await as(MOM, 'select gift_adventure($1,$2)', [G.id, 'G01'])).error, 'parents cannot open a sealed card');
+  const gtok = (await db.query(`select token from gift_card_tokens where adventure_id='G01'`)).rows[0].token;
+  r = await as(MOM, 'select gift_reveal($1, true) j', [gtok]);
+  ok(!r.error && r.rows[0].j.adventure.id === 'G01' && r.rows[0].j.collection.theme === 'teal', 'scanning a G card reveals it in the teal collection: ' + (r.error ?? ''));
+  ok(typeof r.rows?.[0].j.adventure.reveal_text === 'string', 'reveal text is delivered after the reveal');
+  // By design the secret card link opens that one card for whoever holds it (same as the printed cards);
+  // being a non-member never exposes the collection, journal or book.
+  r = await as(STR, 'select gift_reveal($1, false) j', [gtok]);
+  ok(!r.error && r.rows[0].j.is_member === false, 'a stranger holding a card link sees that card only, as a non-member');
+  ok(!!(await as(STR, 'select gift_book($1)', [G.id])).error, 'stranger cannot read the parents’ book');
+  r = await as(SIS, `select count(*) n from gift_journal where collection_id = $1`, [G.id]);
+  ok(r.rows[0].n == 0, 'sister sees no journal rows from the parents');
+  r = await as(MOM, 'select gift_adventure($1,$2) j', [G.id, 'G01']);
+  ok(!r.error && r.rows[0].j.adventure.reveal_text.length > 20, 'a parent opens a revealed G card with its reveal text');
+  ok(!!(await as(MOM, 'select gift_adventure($1,$2)', [G.id, 'M07'])).error, 'a parent cannot open an Art of Us card through the parents’ collection');
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

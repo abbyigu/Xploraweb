@@ -66,6 +66,16 @@ environment variables; no secrets in the repo.
 10. **Invites**: run query 2 and send each couple its link (both partners use
    the same link). Optionally close invites (query 4) once both have joined.
 
+## Adding the parents' collection (third collection, G01–G12)
+
+The first 24 cards stay in `GoXplora_24_Adventures.json` (never edited). A second private file,
+`gift-data/private/GoXplora_Good_Life.json`, holds the third collection; `npm run gift:seed` and
+`npm run gift:qr` merge it automatically. Order in Supabase: run **`007_gift_third_collection.sql`** first
+(widens the card-ID and theme checks, adds the optional `reveal_text` column), then the regenerated
+`002_gift_seed.sql` (safe to re-run; existing tokens and invites never change). Then export the cards CSV
+(query 1 in `003_gift_admin_queries.sql`) and run `node scripts/gift/export-qr.mjs --only G` to write just the
+12 new QR codes to `gift-data/private/qr-G/` without touching the printed cards' files.
+
 ## Rollback
 
 - **Code**: Vercel → Deployments → previous production deploy → *Instant

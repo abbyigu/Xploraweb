@@ -75,6 +75,16 @@
   --gx-pc-title: #1A1412;
 }
 
+.gx-teal {
+  /* The Good Life — deep teal #0C5B66 with turquoise #119FB3 */
+  --gx-pc-accent: #0C5B66;
+  --gx-pc-accent-deep: #08434B;
+  --gx-pc-accent-soft: #BFE3E8;
+  --gx-pc-frame: #119FB3;
+  --gx-pc-clue: #0C5B66;
+  --gx-pc-title: #1A1412;
+}
+
 /* Anything that is a postcard switches to the stationery palette. */
 .gx-postcard, .gx-env, .gx-unfold-sheet, .gx-tile-sealed, .gx-cardframe {
   --gx-paper: var(--gx-pc-paper);
@@ -543,6 +553,7 @@
 .gx h1, .gx h2, .gx h3, .gx .gx-display { font-family: var(--gx-serif); }
 .gx-olive { --gx-frame: #245734; }
 .gx-plum { --gx-frame: #B4484F; }
+.gx-teal { --gx-frame: #119FB3; --gx-seal: #0A4A53; }
 
 .gx *:focus-visible { outline-color: var(--gx-accent); }
 .gx-eyebrow { font-family: var(--gx-serif); letter-spacing: .22em; font-size: .78rem; }
@@ -678,3 +689,6 @@
 .gx-place-link { display: inline; font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; white-space: normal; }
 .gx-place-link svg { display: inline-block; vertical-align: -1px; margin-left: .15em; opacity: .75; }
 .gx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Optional paragraph under the postcard ("what this adventure is"). */
+.gx-reveal { font-family: var(--gx-serif); font-size: 1.2rem; line-height: 1.55; text-align: center; margin: 1.1rem .4rem .2rem; color: var(--gx-ink); }

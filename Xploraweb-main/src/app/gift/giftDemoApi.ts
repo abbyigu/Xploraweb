@@ -2,9 +2,10 @@
 // never include this file: giftApi.ts only imports it behind that build flag.
 // In the demo, /g/M07 (the printed ID) stands in for a real QR token.
 // Loaded from the git-ignored private folder; empty if it isn't there.
-const found = import.meta.glob('../../../gift-data/private/GoXplora_24_Adventures.json', { eager: true, import: 'default' });
-const catalog = (Object.values(found)[0] ?? { collections: [] }) as {
-  collections: { id: string; title: string; description: string; adventures: (GiftAdventure & { number: number })[] }[];
+const found = import.meta.glob('../../../gift-data/private/GoXplora_{24_Adventures,Good_Life}.json', { eager: true, import: 'default' });
+type DemoCollection = { id: string; title: string; description: string; adventures: (GiftAdventure & { number: number })[] };
+const catalog = {
+  collections: Object.values(found).flatMap((f) => (f as { collections: DemoCollection[] }).collections),
 };
 import {
   GiftError, type BookView, type CollectionView, type GiftAdventure, type GiftTheme,
@@ -20,13 +21,14 @@ const artByName = Object.fromEntries(Object.entries(artFiles).map(([k, v]) => [k
 const COLS = [
   { id: 'demo-art-of-us', key: 'montreal-for-two', theme: 'plum' as GiftTheme },
   { id: 'demo-off-the-slopes', key: 'townships-montreal-for-two', theme: 'olive' as GiftTheme },
+  { id: 'demo-the-good-life', key: 'the-good-life', theme: 'teal' as GiftTheme },
 ];
 const all = catalog.collections.flatMap((c) => {
   const col = COLS.find((x) => x.key === c.id)!;
   return c.adventures.map((a) => ({ adv: { ...(a as unknown as GiftAdventure), art_path: artManifest[a.id] ?? null }, col: { ...col, title: c.title, description: c.description } }));
 });
 
-const revealed = new Set(['M02', 'M05', 'M07', 'M11', 'T03', 'T06']);
+const revealed = new Set(['M02', 'M05', 'M07', 'M11', 'T03', 'T06', 'G02', 'G04', 'G09']);
 const journals = new Map<string, JournalEntry>();
 const blobs = new Map<string, string>();
 const k = (c: string, a: string) => `${c}|${a}`;

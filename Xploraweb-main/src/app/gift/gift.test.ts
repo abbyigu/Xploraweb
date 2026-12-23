@@ -12,6 +12,8 @@ const ROOT = join(__dirname, '..', '..', '..');
 // so these checks run locally and are skipped in CI.
 const CATALOG = join(ROOT, 'gift-data/private/GoXplora_24_Adventures.json');
 const hasCatalog = existsSync(CATALOG);
+const THIRD = join(ROOT, 'gift-data/private/GoXplora_Good_Life.json');
+const hasThird = existsSync(THIRD);
 const sortKeys = (v: any): any => Array.isArray(v) ? v.map(sortKeys)
   : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])])) : v;
 const catalog = hasCatalog ? JSON.parse(readFileSync(CATALOG, 'utf-8')) : null;
@@ -24,7 +26,7 @@ describe.skipIf(!hasCatalog)('Christmas 2026 gift catalog', () => {
     expect(new Set(ids).size).toBe(24);
   });
 
-  it('has no parents’ collection', () => {
+  it('keeps the approved 24-card file separate from the parents’ collection', () => {
     const text = JSON.stringify(catalog).toLowerCase();
     expect(text).not.toMatch(/hudson|québec city collection|quebec city collection/);
   });
@@ -37,7 +39,7 @@ describe.skipIf(!hasCatalog)('Christmas 2026 gift catalog', () => {
     expect(createHash('sha256').update(canon).digest('hex')).toBe('8214ff7a169093224fa8e5e0abf768705195772bb118d5ad43d0754785993c1f');
   });
 
-  it('seed SQL is regenerated from the JSON (no drift)', () => {
+  it('seed SQL is regenerated from the JSON files (no drift)', () => {
     const seedPath = join(ROOT, 'gift-data/private/002_gift_seed.sql');
     const before = readFileSync(seedPath, 'utf-8');
     execFileSync(process.execPath, [join(ROOT, 'scripts/gift/build-seed.mjs')]);
@@ -45,6 +47,49 @@ describe.skipIf(!hasCatalog)('Christmas 2026 gift catalog', () => {
     for (const id of [...EXPECTED_IDS['montreal-for-two'], ...EXPECTED_IDS['townships-montreal-for-two']]) {
       expect(before).toContain(`"id":"${id}"`);
     }
+    if (hasThird) for (const id of EXPECTED_IDS['the-good-life']) expect(before).toContain(`"id":"${id}"`);
+  });
+});
+
+describe.skipIf(!hasCatalog || !hasThird)('third gift collection (private file)', () => {
+  const merged = () => ({ collections: [...catalog.collections, ...JSON.parse(readFileSync(THIRD, 'utf-8')).collections] });
+
+  it('is three collections of twelve with stable card IDs, themes and no duplicates', () => {
+    const m = merged();
+    expect(validateCatalog(m)).toBe(true);
+    const ids = m.collections.flatMap((c: any) => c.adventures.map((a: any) => a.id));
+    expect(ids).toHaveLength(36);
+    expect(new Set(ids).size).toBe(36);
+    expect(ids.slice(24)).toEqual(EXPECTED_IDS['the-good-life']);
+  });
+
+  it('only uses https source links and keeps every route stop non-empty', () => {
+    for (const a of JSON.parse(readFileSync(THIRD, 'utf-8')).collections[0].adventures) {
+      for (const u of a.sources) expect(u).toMatch(/^https:\/\//);
+      for (const r of a.route) expect(r.trim().length).toBeGreaterThan(5);
+      expect(a.reveal_text.length).toBeGreaterThan(20);
+    }
+  });
+
+  it('leaves the printed cards’ file untouched by the new collection', () => {
+    expect(JSON.stringify(catalog.collections.map((c: any) => c.id))).not.toContain('the-good-life');
+  });
+});
+
+describe('catalog loading rules', () => {
+  const mk = (id: string, ids: string[]) => ({ id, title: 't', description: 'd', adventures: ids.map((x, i) => ({
+    id: x, number: i + 1, title: 'T' + x, area: 'a', category: 'c', envelope_clue: 'e', best_season: 's',
+    duration_estimate: 'd', budget_cad_for_two_estimate: 'b', transport: 't', couple_challenge: 'c',
+    memory_prompt: 'm', check_before_leaving: 'k', sources: ['https://example.com'],
+    route: ['one', 'two', 'three', 'four', 'five'] })) });
+  it('accepts the parents’ collection with a 5-stop route', () => {
+    expect(validateCatalog({ collections: [mk('the-good-life', EXPECTED_IDS['the-good-life'])] })).toBe(true);
+  });
+  it('rejects a route with too few stops and unknown collections', () => {
+    const c = mk('the-good-life', EXPECTED_IDS['the-good-life']);
+    c.adventures[0].route = ['only', 'two'];
+    expect(() => validateCatalog({ collections: [c] })).toThrow();
+    expect(() => validateCatalog({ collections: [mk('other', EXPECTED_IDS['the-good-life'])] })).toThrow();
   });
 });
 

@@ -1,4 +1,4 @@
-export type GiftTheme = 'plum' | 'olive';
+export type GiftTheme = 'plum' | 'olive' | 'teal';
 
 export interface GiftAdventure {
   id: string;
@@ -17,6 +17,8 @@ export interface GiftAdventure {
   check_before_leaving: string;
   sources: string[];
   dietary_note?: string | null;
+  /** Optional paragraph shown right after the envelope opens. */
+  reveal_text?: string | null;
   /** Card photo file in the public gift-art bucket (unguessable name). */
   art_path?: string | null;
 }

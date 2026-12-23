@@ -1,4 +1,4 @@
-// Generates print-ready QR codes for the 24 gift cards.
+// Generates print-ready QR codes for the gift cards (24 + the parents' 12 once loaded).
 //
 // 1. In Supabase → SQL editor, run query 1 of supabase/gift/003_gift_admin_queries.sql
 //    and download the result as CSV to gift-data/private/cards-export.csv
@@ -8,21 +8,24 @@
 //   gift-data/private/qr/<ID>.svg and <ID>.png (1200px, 4-module quiet zone, black on white)
 //   gift-data/private/qr/cross-check.csv and cross-check.html (ID, title, final URL, QR preview)
 //
-// Refuses to write anything unless all 24 IDs are present exactly once, every
+// Refuses to write anything unless every catalog ID is present exactly once, every
 // URL is a production https://www.goxplora.ca/g/<32-hex token>, and titles
 // match the canonical catalog. Scan-test every card on a phone before printing.
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import QRCode from 'qrcode';
-import { validateCatalog, EXPECTED_IDS } from './catalog.mjs';
+import { validateCatalog, loadCatalog, ALL_IDS } from './catalog.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PRIVATE = join(ROOT, 'gift-data/private');
-const OUT = join(PRIVATE, 'qr');
 const URL_RE = /^https:\/\/www\.goxplora\.ca\/g\/[0-9a-f]{32}$/;
 
-const catalog = JSON.parse(readFileSync(join(PRIVATE, 'GoXplora_24_Adventures.json'), 'utf-8'));
+const catalog = loadCatalog(PRIVATE);
+// Optional: `node scripts/gift/export-qr.mjs --only G` writes just the cards whose ID starts with G
+// (e.g. the parents' set) and leaves the already-printed M/T files untouched.
+const onlyArg = process.argv.find((a) => a.startsWith('--only'));
+const only = onlyArg ? (onlyArg.includes('=') ? onlyArg.split('=')[1] : process.argv[process.argv.indexOf(onlyArg) + 1]) : '';
 validateCatalog(catalog);
 const titles = Object.fromEntries(catalog.collections.flatMap((c) => c.adventures.map((a) => [a.id, a.title])));
 
@@ -50,11 +53,15 @@ for (const r of rows) {
   if (!URL_RE.test(r.url)) problems.push(`${r.adventure_id}: URL is not a production gift link (${r.url})`);
   if (titles[r.adventure_id] !== r.title) problems.push(`${r.adventure_id}: title "${r.title}" ≠ catalog "${titles[r.adventure_id]}"`);
 }
-const want = [...EXPECTED_IDS['montreal-for-two'], ...EXPECTED_IDS['townships-montreal-for-two']];
+const inCatalog = new Set(Object.keys(titles));
+const wantAll = ALL_IDS.filter((id) => inCatalog.has(id));
+const want = only ? wantAll.filter((id) => id.startsWith(only)) : wantAll;
+if (!want.length) problems.push(`No cards in the catalog match "${only}"`);
 for (const id of want) if (!byId.has(id)) problems.push(`${id}: missing`);
-for (const id of byId.keys()) if (!want.includes(id)) problems.push(`${id}: not part of this gift`);
+for (const id of byId.keys()) if (!wantAll.includes(id)) problems.push(`${id}: not part of this gift`);
 if (problems.length) { console.error('Refusing to generate QR codes:\n  ' + problems.join('\n  ')); process.exit(1); }
 
+const OUT = join(PRIVATE, only ? `qr-${only}` : 'qr');
 mkdirSync(OUT, { recursive: true });
 const opts = { errorCorrectionLevel: 'M', margin: 4, color: { dark: '#000000', light: '#ffffff' } };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -70,4 +77,4 @@ for (const id of want) {
 }
 writeFileSync(join(OUT, 'cross-check.csv'), csv);
 writeFileSync(join(OUT, 'cross-check.html'), html + '</table>');
-console.log(`Wrote 24 SVG + 24 PNG QR codes and cross-check files to gift-data/private/qr/`);
+console.log(`Wrote ${want.length} SVG + ${want.length} PNG QR codes and cross-check files to ${OUT.replace(ROOT + '/', '')}/`);
