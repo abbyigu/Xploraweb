@@ -63,6 +63,7 @@
   --gx-pc-accent-soft: #E6C3C5;
   --gx-pc-frame: #B4484F;
   --gx-pc-clue: #A23A44;
+  --gx-pc-seal: #74202F;
   --gx-pc-title: #1A1412;
 }
 .gx-olive {
@@ -72,6 +73,7 @@
   --gx-pc-accent-soft: #C3D3C4;
   --gx-pc-frame: #245734;
   --gx-pc-clue: #477A55;
+  --gx-pc-seal: #163A22;
   --gx-pc-title: #1A1412;
 }
 
@@ -82,6 +84,7 @@
   --gx-pc-accent-soft: #BFE3E8;
   --gx-pc-frame: #119FB3;
   --gx-pc-clue: #0C5B66;
+  --gx-pc-seal: #0A4A53;
   --gx-pc-title: #1A1412;
 }
 
@@ -541,7 +544,7 @@
   --gx-teal: var(--gx-pc-frame, #B4484F);
   --gx-mist: var(--gx-accent-soft);
   --gx-green: var(--gx-accent);
-  --gx-seal: #74202F;
+  --gx-seal: var(--gx-pc-seal, #74202F);
   font-size: 1.125rem;
   line-height: 1.55;
   font-variant-numeric: lining-nums;
@@ -551,8 +554,8 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .19 0 0 0 0 .15 0 0 0 0 .12 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .gx h1, .gx h2, .gx h3, .gx .gx-display { font-family: var(--gx-serif); }
-.gx-olive { --gx-frame: #245734; }
-.gx-plum { --gx-frame: #B4484F; }
+.gx-olive { --gx-frame: #245734; --gx-seal: #163A22; }
+.gx-plum { --gx-frame: #B4484F; --gx-seal: #74202F; }
 .gx-teal { --gx-frame: #119FB3; --gx-seal: #0A4A53; }
 
 .gx *:focus-visible { outline-color: var(--gx-accent); }
@@ -692,3 +695,8 @@
 
 /* Optional paragraph under the postcard ("what this adventure is"). */
 .gx-reveal { font-family: var(--gx-serif); font-size: 1.2rem; line-height: 1.55; text-align: center; margin: 1.1rem .4rem .2rem; color: var(--gx-ink); }
+
+/* The corner stamp artwork is drawn in the red palette; shift it to each
+   collection's own colour (plum keeps the original). */
+.gx-teal .gx-env-stamp-art, .gx-teal .gx-cardhead-left img { filter: hue-rotate(178deg) saturate(1.05); }
+.gx-olive .gx-env-stamp-art, .gx-olive .gx-cardhead-left img { filter: hue-rotate(105deg) saturate(.9); }
