@@ -12,10 +12,10 @@
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
-import { validateCatalog, COLLECTION_THEMES } from './catalog.mjs';
+import { validateCatalog, loadCatalog, COLLECTION_THEMES } from './catalog.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const catalog = JSON.parse(readFileSync(join(ROOT, 'gift-data/private/GoXplora_24_Adventures.json'), 'utf-8'));
+const catalog = loadCatalog(join(ROOT, 'gift-data/private'));
 validateCatalog(catalog);
 // Optional private list of card photo file names: { "M01": "M01-<random>.webp", … }
 const artFile = join(ROOT, 'gift-data/private/art-manifest.json');
@@ -46,15 +46,15 @@ with src as (
     envelope_clue text, best_season text, duration_estimate text,
     budget_cad_for_two_estimate text, transport text, route jsonb,
     couple_challenge text, memory_prompt text, check_before_leaving text,
-    sources jsonb, dietary_note text, status text, art_path text)
+    sources jsonb, dietary_note text, status text, art_path text, reveal_text text)
 )
 insert into public.gift_adventures as g (
   id, collection_key, number, title, area, category, envelope_clue, best_season,
   duration_estimate, budget_cad_for_two_estimate, transport, route,
-  couple_challenge, memory_prompt, check_before_leaving, sources, dietary_note, status, art_path)
+  couple_challenge, memory_prompt, check_before_leaving, sources, dietary_note, status, art_path, reveal_text)
 select id, collection_key, number, title, area, category, envelope_clue, best_season,
   duration_estimate, budget_cad_for_two_estimate, transport, route,
-  couple_challenge, memory_prompt, check_before_leaving, coalesce(sources, '[]'::jsonb), dietary_note, status, art_path
+  couple_challenge, memory_prompt, check_before_leaving, coalesce(sources, '[]'::jsonb), dietary_note, status, art_path, reveal_text
 from src
 on conflict (id) do update set
   collection_key = excluded.collection_key, number = excluded.number, title = excluded.title,
@@ -65,6 +65,7 @@ on conflict (id) do update set
   memory_prompt = excluded.memory_prompt, check_before_leaving = excluded.check_before_leaving,
   sources = excluded.sources, dietary_note = excluded.dietary_note, status = excluded.status,
   art_path = coalesce(excluded.art_path, g.art_path),
+  reveal_text = excluded.reveal_text,
   updated_at = now();
 
 insert into public.gift_collections (collection_key, title, description, theme)
@@ -78,13 +79,13 @@ insert into public.gift_card_tokens (adventure_id)
 select a.id from public.gift_adventures a
 where not exists (select 1 from public.gift_card_tokens t where t.adventure_id = a.id);
 
--- Sanity check: abort the transaction if the catalog is not exactly 2 × 12.
+-- Sanity check: abort the transaction if the catalog is not exactly ${collections.length} × 12.
 do $$
 begin
-  if (select count(*) from public.gift_adventures) <> 24
-     or (select count(*) from public.gift_collections) <> 2
-     or (select count(distinct adventure_id) from public.gift_card_tokens where active) <> 24 then
-    raise exception 'Gift seed check failed: expected 24 adventures, 2 collections, 24 active cards';
+  if (select count(*) from public.gift_adventures) <> ${adventures.length}
+     or (select count(*) from public.gift_collections) <> ${collections.length}
+     or (select count(distinct adventure_id) from public.gift_card_tokens where active) <> ${adventures.length} then
+    raise exception 'Gift seed check failed: expected ${adventures.length} adventures, ${collections.length} collections, ${adventures.length} active cards';
   end if;
 end $$;
 

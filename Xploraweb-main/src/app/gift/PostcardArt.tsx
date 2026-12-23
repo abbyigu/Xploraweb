@@ -3,7 +3,7 @@ import { useArtUrl } from './useArtUrl';
 import {
   Amphora, Bike, BookOpen, Building2, Church, Clapperboard, Disc3, Flower2, Frame, Grape, Landmark,
   Leaf, Mic, Mountain, Music, Palette, Sailboat, ShoppingBasket, Sparkles, Store, Trees, Utensils,
-  Warehouse, Waves, Wine, ChefHat, type LucideIcon,
+  Warehouse, Waves, Wine, ChefHat, Key, Cherry, type LucideIcon,
 } from 'lucide-react';
 import type { GiftTheme } from './giftTypes';
 
@@ -17,6 +17,9 @@ const MOTIFS: Record<string, [LucideIcon, LucideIcon]> = {
   T01: [Warehouse, Leaf], T02: [Mountain, Palette], T03: [Store, Sparkles], T04: [Church, Leaf],
   T05: [Landmark, Grape], T06: [Grape, Wine], T07: [Sailboat, Palette], T08: [Trees, Sparkles],
   T09: [Utensils, Wine], T10: [Building2, Frame], T11: [Music, Mic], T12: [ChefHat, BookOpen],
+  G01: [Key, Frame], G02: [Amphora, Wine], G03: [Bike, ShoppingBasket], G04: [Wine, Utensils],
+  G05: [Frame, Palette], G06: [Trees, Leaf], G07: [Grape, Cherry], G08: [Palette, Landmark],
+  G09: [Mountain, Waves], G10: [Landmark, BookOpen], G11: [ShoppingBasket, Leaf], G12: [Wine, Landmark],
 };
 
 export function PostcardArt({ id, theme, artPath, size = 'lg' }: { id: string; theme: GiftTheme; artPath?: string | null; size?: 'lg' | 'sm' }) {
